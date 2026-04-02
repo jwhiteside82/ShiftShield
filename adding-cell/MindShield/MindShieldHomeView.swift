@@ -1,16 +1,19 @@
 import SwiftUI
 
 struct MindShieldHomeView: View {
+    @EnvironmentObject private var state: AppState
     @State private var showCheckIn = false
 
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
-                    heroCard
-                    weeklyTrendCard
-                    quickResourcesSection
-                    recentCheckInsSection
+                    HeroCardView(showCheckIn: $showCheckIn)
+                    WeeklyTrendCardView()
+                        .environmentObject(state)
+                    QuickResourcesSectionView()
+                    RecentCheckInsSectionView()
+                        .environmentObject(state)
                     Spacer(minLength: 40)
                 }
                 .padding(.horizontal, 16)
@@ -29,33 +32,10 @@ struct MindShieldHomeView: View {
             }
             .sheet(isPresented: $showCheckIn) {
                 CheckInSheetView(isPresented: $showCheckIn)
+                    .environmentObject(state)
             }
         }
     }
-
-    // MARK: - Hero
-
-    private var heroCard: some View {
-        HeroCardView(showCheckIn: $showCheckIn)
-    }
-
-    // MARK: - Weekly Trend
-
-    private var weeklyTrendCard: some View {
-        WeeklyTrendCardView()
-    }
-
-    // MARK: - Quick Resources
-
-    private var quickResourcesSection: some View {
-        QuickResourcesSectionView()
-    }
-
-    // MARK: - Recent Check-Ins
-
-    private var recentCheckInsSection: some View {
-        RecentCheckInsSectionView()
-    }
 }
 
-#Preview { MindShieldHomeView() }
+#Preview { MindShieldHomeView().environmentObject(AppState.shared) }

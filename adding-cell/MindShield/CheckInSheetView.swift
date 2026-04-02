@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CheckInSheetView: View {
     @Binding var isPresented: Bool
+    @EnvironmentObject private var state: AppState
     @State private var heaviness: Double = 3
     @State private var teamSupport: Double = 3
     @State private var bandwidth: Double = 3
@@ -28,11 +29,9 @@ struct CheckInSheetView: View {
                     Button("Cancel") { isPresented = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { withAnimation { saved = true }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { isPresented = false }
-                    }
-                    .fontWeight(.semibold)
-                    .tint(AppColors.accent)
+                    Button("Save") { saveEntry() }
+                        .fontWeight(.semibold)
+                        .tint(AppColors.accent)
                 }
             }
             .overlay { if saved { savedOverlay } }
@@ -43,11 +42,9 @@ struct CheckInSheetView: View {
 
     private var privacyBanner: some View {
         HStack(spacing: 10) {
-            Image(systemName: "lock.shield.fill")
-                .foregroundStyle(AppColors.accent)
+            Image(systemName: "lock.shield.fill").foregroundStyle(AppColors.accent)
             Text("Your answers are private. Only anonymous trends are ever visible to leadership.")
-                .font(.caption)
-                .foregroundStyle(AppColors.subtleText)
+                .font(.caption).foregroundStyle(AppColors.subtleText)
         }
         .padding(14)
         .background(AppColors.cardBackground)
@@ -59,8 +56,7 @@ struct CheckInSheetView: View {
             Text(title).font(.subheadline).fontWeight(.semibold)
             HStack {
                 Text(low).font(.caption).foregroundStyle(AppColors.subtleText)
-                Slider(value: value, in: 1...5, step: 1)
-                    .tint(AppColors.accent)
+                Slider(value: value, in: 1...5, step: 1).tint(AppColors.accent)
                 Text(high).font(.caption).foregroundStyle(AppColors.subtleText)
             }
             Text("\(Int(value.wrappedValue)) / 5")
@@ -83,16 +79,27 @@ struct CheckInSheetView: View {
     private var savedOverlay: some View {
         VStack(spacing: 12) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 52))
-                .foregroundStyle(AppColors.positiveGreen)
-            Text("Check‑in saved")
-                .font(.headline)
+                .font(.system(size: 52)).foregroundStyle(AppColors.positiveGreen)
+            Text("Check‑in saved").font(.headline)
             Text("Take care of yourself out there.")
-                .font(.subheadline)
-                .foregroundStyle(AppColors.subtleText)
+                .font(.subheadline).foregroundStyle(AppColors.subtleText)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.ultraThinMaterial)
         .transition(.opacity)
+    }
+
+    // MARK: - Action
+
+    private func saveEntry() {
+        let entry = WellnessCheckIn(
+            heaviness: Int(heaviness),
+            teamSupport: Int(teamSupport),
+            bandwidth: Int(bandwidth),
+            note: note.isEmpty ? nil : note
+        )
+        state.addCheckIn(entry)
+        withAnimation { saved = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { isPresented = false }
     }
 }

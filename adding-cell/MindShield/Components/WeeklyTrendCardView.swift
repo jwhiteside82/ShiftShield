@@ -1,8 +1,10 @@
 import SwiftUI
 
 struct WeeklyTrendCardView: View {
-    private let data = SampleData.weeklyTrend
+    @EnvironmentObject private var state: AppState
     private let maxScore: Double = 5.0
+
+    private var data: [TrendPoint] { state.weeklyWellnessTrend }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -17,11 +19,9 @@ struct WeeklyTrendCardView: View {
     private var headerRow: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Your Week")
-                    .font(.headline)
+                Text("Your Week").font(.headline)
                 Text("Wellness trend across shifts")
-                    .font(.caption)
-                    .foregroundStyle(AppColors.subtleText)
+                    .font(.caption).foregroundStyle(AppColors.subtleText)
             }
             Spacer()
             trendBadge
@@ -29,7 +29,8 @@ struct WeeklyTrendCardView: View {
     }
 
     private var trendBadge: some View {
-        let avg = data.map(\.score).reduce(0, +) / Double(data.count)
+        let scored = data.filter { $0.score > 0 }
+        let avg = scored.isEmpty ? 0 : scored.map(\.score).reduce(0, +) / Double(scored.count)
         let label = avg >= 3.5 ? "Steady" : avg >= 2.5 ? "Watch" : "Support"
         let color = avg >= 3.5 ? AppColors.positiveGreen : avg >= 2.5 ? AppColors.warningAmber : AppColors.heavyRed
         return Text(label)
@@ -56,10 +57,12 @@ struct WeeklyTrendCardView: View {
     }
 
     private func barView(for point: TrendPoint) -> some View {
-        let fraction = CGFloat(point.score / maxScore)
-        let color = point.score >= 3.5 ? AppColors.positiveGreen : point.score >= 2.5 ? AppColors.warningAmber : AppColors.heavyRed
+        let fraction = point.score > 0 ? CGFloat(point.score / maxScore) : 0.05
+        let color: Color = point.score == 0 ? AppColors.subtleText.opacity(0.3)
+            : point.score >= 3.5 ? AppColors.positiveGreen
+            : point.score >= 2.5 ? AppColors.warningAmber : AppColors.heavyRed
         return RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(color.gradient)
+            .fill(color)
             .frame(width: 28, height: max(12, 100 * fraction))
     }
 }

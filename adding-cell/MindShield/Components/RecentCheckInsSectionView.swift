@@ -1,12 +1,13 @@
 import SwiftUI
 
 struct RecentCheckInsSectionView: View {
-    private let checkIns = SampleData.recentCheckIns
+    @EnvironmentObject private var state: AppState
+
+    private var checkIns: [WellnessCheckIn] { Array(state.checkIns.prefix(5)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Recent Check‑Ins")
-                .font(.headline)
+            Text("Recent Check‑Ins").font(.headline)
             if checkIns.isEmpty {
                 emptyState
             } else {
@@ -26,29 +27,25 @@ struct RecentCheckInsSectionView: View {
                 .font(.subheadline).fontWeight(.medium)
                 .foregroundStyle(AppColors.subtleText)
             Text("Tap the + button to start your first one.")
-                .font(.caption)
-                .foregroundStyle(AppColors.subtleText)
+                .font(.caption).foregroundStyle(AppColors.subtleText)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 30)
+        .frame(maxWidth: .infinity).padding(.vertical, 30)
     }
 
     private func checkInRow(_ item: WellnessCheckIn) -> some View {
         HStack(spacing: 14) {
             scoreCircle(item.overallScore)
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.date, style: .relative).font(.caption).foregroundStyle(AppColors.subtleText) +
-                Text(" ago").font(.caption).foregroundStyle(AppColors.subtleText)
+                Text(item.date, style: .relative)
+                    .font(.caption).foregroundStyle(AppColors.subtleText)
                 if let note = item.note {
-                    Text(note)
-                        .font(.subheadline)
-                        .lineLimit(2)
+                    Text(note).font(.subheadline).lineLimit(2)
+                } else {
+                    Text("H:\(item.heaviness)  S:\(item.teamSupport)  B:\(item.bandwidth)")
+                        .font(.caption).foregroundStyle(AppColors.subtleText)
                 }
             }
             Spacer()
-            Image(systemName: "chevron.right")
-                .font(.caption)
-                .foregroundStyle(AppColors.subtleText)
         }
         .padding(14)
         .background(AppColors.cardBackground)
@@ -58,9 +55,7 @@ struct RecentCheckInsSectionView: View {
     private func scoreCircle(_ score: Double) -> some View {
         let color = score >= 3.5 ? AppColors.positiveGreen : score >= 2.5 ? AppColors.warningAmber : AppColors.heavyRed
         return ZStack {
-            Circle()
-                .fill(color.opacity(0.15))
-                .frame(width: 44, height: 44)
+            Circle().fill(color.opacity(0.15)).frame(width: 44, height: 44)
             Text(String(format: "%.1f", score))
                 .font(.system(size: 14, weight: .bold, design: .rounded))
                 .foregroundStyle(color)
