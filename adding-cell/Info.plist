@@ -26,6 +26,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>ShiftShield needs microphone access to record voice handoff notes.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>ShiftShield uses speech recognition to transcribe your voice into handoff notes.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

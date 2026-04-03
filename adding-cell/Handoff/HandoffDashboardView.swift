@@ -1,14 +1,17 @@
 import SwiftUI
 
 struct HandoffDashboardView: View {
+    @StateObject private var config = ShiftConfig.shared
     @State private var showNewHandoff = false
+    @State private var showVoiceNote = false
+    @State private var showShiftSetup = false
     @State private var handoffs: [HandoffEntry] = HandoffSampleData.entries
 
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
-                    activeHandoffBanner
+                    shiftBanner
                     crewStatusCard
                     handoffList
                     Spacer(minLength: 40)
@@ -18,37 +21,87 @@ struct HandoffDashboardView: View {
             }
             .background(AppColors.surfaceBackground.ignoresSafeArea())
             .navigationTitle("Shift Handoff")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showNewHandoff = true } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title3)
-                            .foregroundStyle(AppColors.accent)
-                    }
-                }
-            }
+            .toolbar { toolbarItems }
             .sheet(isPresented: $showNewHandoff) {
                 NewHandoffSheet(isPresented: $showNewHandoff) { entry in
                     withAnimation { handoffs.insert(entry, at: 0) }
                 }
             }
+            .sheet(isPresented: $showVoiceNote) {
+                VoiceNoteSheet(isPresented: $showVoiceNote) { entry in
+                    withAnimation { handoffs.insert(entry, at: 0) }
+                }
+            }
+            .sheet(isPresented: $showShiftSetup) {
+                ShiftSetupSheet(isPresented: $showShiftSetup)
+            }
         }
     }
 
-    // MARK: - Active Handoff Banner
+    // MARK: - Toolbar
 
-    private var activeHandoffBanner: some View {
-        HStack(spacing: 14) {
+    @ToolbarContentBuilder
+    private var toolbarItems: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                showShiftSetup = true
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "gearshape.fill")
+                        .font(.caption)
+                    Text("Setup")
+                        .font(.caption).fontWeight(.semibold)
+                }
+                .foregroundStyle(AppColors.accent)
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            HStack(spacing: 14) {
+                Button {
+                    showVoiceNote = true
+                } label: {
+                    Image(systemName: "mic.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(AppColors.warningAmber)
+                }
+                Button {
+                    showNewHandoff = true
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(AppColors.accent)
+                }
+            }
+        }
+    }
+
+    // MARK: - Shift Banner
+
+    private var shiftBanner: some View {
+        let shiftColor = config.shift.color
+        return HStack(spacing: 14) {
             ZStack {
-                Circle().fill(.white.opacity(0.2)).frame(width: 44, height: 44)
-                Image(systemName: "arrow.right.arrow.left").foregroundStyle(.white).font(.title3)
+                Circle().fill(.white.opacity(0.2)).frame(width: 48, height: 48)
+                Image(systemName: "arrow.right.arrow.left")
+                    .foregroundStyle(.white).font(.title3)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text("Shift Change — 0700").font(.headline).foregroundStyle(.white)
-                Text("Incoming: Engine 7 Bravo Crew").font(.caption).foregroundStyle(.white.opacity(0.8))
+                HStack(spacing: 6) {
+                    Text("Shift Change — 0800 HRS")
+                        .font(.headline).foregroundStyle(.white)
+                    shiftPill
+                }
+                if config.truckNumber.isEmpty {
+                    Text("Tap Setup to configure your unit")
+                        .font(.caption).foregroundStyle(.white.opacity(0.7))
+                } else {
+                    Text("Unit \(config.truckNumber)")
+                        .font(.caption).foregroundStyle(.white.opacity(0.85))
+                }
             }
             Spacer()
-            Text("ACTIVE").font(.system(size: 10, weight: .black))
+            Text("ACTIVE")
+                .font(.system(size: 10, weight: .black))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(.white.opacity(0.2))
@@ -56,21 +109,45 @@ struct HandoffDashboardView: View {
         }
         .padding(18)
         .background(
-            LinearGradient(colors: [Color("AccentTeal"), Color("GradEnd")],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(
+                colors: [shiftColor.opacity(0.85), Color("GradEnd")],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            )
         )
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .animation(.spring(response: 0.4), value: config.shift)
+    }
+
+    private var shiftPill: some View {
+        Text(config.shift.label)
+            .font(.system(size: 10, weight: .black))
+            .foregroundStyle(config.shift.color)
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(.white.opacity(0.9))
+            .clipShape(Capsule())
     }
 
     // MARK: - Crew Status
 
     private var crewStatusCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Outgoing Crew").font(.headline)
-            ForEach(HandoffSampleData.crew) { member in
-                crewMemberRow(member)
-                if member.id != HandoffSampleData.crew.last?.id {
-                    Divider()
+            HStack {
+                Text("On-Shift Crew")
+                    .font(.headline)
+                Spacer()
+                if !config.selectedCrew.isEmpty {
+                    Text("\(config.selectedCrew.count) members")
+                        .font(.caption).foregroundStyle(AppColors.subtleText)
+                }
+            }
+            if config.selectedCrew.isEmpty {
+                emptyCrewState
+            } else {
+                ForEach(config.selectedCrew) { member in
+                    crewMemberRow(member)
+                    if member.id != config.selectedCrew.last?.id {
+                        Divider()
+                    }
                 }
             }
         }
@@ -79,25 +156,35 @@ struct HandoffDashboardView: View {
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
-    private func crewMemberRow(_ member: CrewMember) -> some View {
+    private var emptyCrewState: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "person.2.slash").foregroundStyle(AppColors.subtleText)
+            Text("No crew selected — tap Setup to add crew members")
+                .font(.caption).foregroundStyle(AppColors.subtleText)
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func crewMemberRow(_ member: CrewRosterMember) -> some View {
         HStack(spacing: 12) {
             ZStack {
-                Circle().fill(member.roleColor.opacity(0.15)).frame(width: 40, height: 40)
+                Circle().fill(member.licenseColor.opacity(0.15)).frame(width: 40, height: 40)
                 Text(member.initials)
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(member.roleColor)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(member.licenseColor)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(member.name).font(.subheadline).fontWeight(.semibold)
-                Text(member.role).font(.caption).foregroundStyle(AppColors.subtleText)
+                Text(member.lastName)
+                    .font(.subheadline).fontWeight(.semibold)
+                Text(member.license)
+                    .font(.caption).foregroundStyle(member.licenseColor)
             }
             Spacer()
             HStack(spacing: 4) {
-                Circle().fill(member.isReady ? AppColors.positiveGreen : AppColors.warningAmber)
-                    .frame(width: 8, height: 8)
-                Text(member.isReady ? "Ready" : "Pending")
+                Circle().fill(AppColors.positiveGreen).frame(width: 8, height: 8)
+                Text("On Shift")
                     .font(.caption2).fontWeight(.medium)
-                    .foregroundStyle(member.isReady ? AppColors.positiveGreen : AppColors.warningAmber)
+                    .foregroundStyle(AppColors.positiveGreen)
             }
         }
     }
@@ -106,9 +193,22 @@ struct HandoffDashboardView: View {
 
     private var handoffList: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Handoff Notes").font(.headline)
+            HStack {
+                Text("Handoff Notes").font(.headline)
+                Spacer()
+                Button {
+                    showVoiceNote = true
+                } label: {
+                    Label("Voice", systemImage: "mic.fill")
+                        .font(.caption).fontWeight(.semibold)
+                        .foregroundStyle(AppColors.warningAmber)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(AppColors.warningAmber.opacity(0.12))
+                        .clipShape(Capsule())
+                }
+            }
             if handoffs.isEmpty {
-                emptyState
+                emptyNotesState
             } else {
                 ForEach(handoffs) { entry in
                     handoffCard(entry)
@@ -121,19 +221,20 @@ struct HandoffDashboardView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 priorityBadge(entry.priority)
+                if let tag = entry.tag {
+                    Text(tag)
+                        .font(.caption2).fontWeight(.medium)
+                        .foregroundStyle(AppColors.accent)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(AppColors.accent.opacity(0.1))
+                        .clipShape(Capsule())
+                }
                 Spacer()
                 Text(relativeTime(entry.date))
                     .font(.caption2).foregroundStyle(AppColors.subtleText)
             }
             Text(entry.title).font(.subheadline).fontWeight(.semibold)
             Text(entry.body).font(.caption).foregroundStyle(AppColors.subtleText).lineLimit(3)
-            if let tag = entry.tag {
-                Text(tag).font(.caption2).fontWeight(.medium)
-                    .foregroundStyle(AppColors.accent)
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(AppColors.accent.opacity(0.1))
-                    .clipShape(Capsule())
-            }
         }
         .padding(14)
         .background(AppColors.cardBackground)
@@ -150,11 +251,15 @@ struct HandoffDashboardView: View {
         .clipShape(Capsule())
     }
 
-    private var emptyState: some View {
+    private var emptyNotesState: some View {
         VStack(spacing: 10) {
-            Image(systemName: "doc.plaintext").font(.largeTitle).foregroundStyle(AppColors.accent.opacity(0.4))
-            Text("No handoff notes yet").font(.subheadline).foregroundStyle(AppColors.subtleText)
-            Text("Tap + to create the first handoff note for this shift.").font(.caption).foregroundStyle(AppColors.subtleText).multilineTextAlignment(.center)
+            Image(systemName: "doc.plaintext")
+                .font(.largeTitle).foregroundStyle(AppColors.accent.opacity(0.4))
+            Text("No handoff notes yet")
+                .font(.subheadline).foregroundStyle(AppColors.subtleText)
+            Text("Tap + to write a note or use the mic to speak one.")
+                .font(.caption).foregroundStyle(AppColors.subtleText)
+                .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).padding(30)
         .background(AppColors.cardBackground)
@@ -176,7 +281,7 @@ struct NewHandoffSheet: View {
     let onSave: (HandoffEntry) -> Void
 
     @State private var title = ""
-    @State private var body_ = ""
+    @State private var bodyText = ""
     @State private var priority: HandoffPriority = .normal
     @State private var tag = ""
 
@@ -193,7 +298,7 @@ struct NewHandoffSheet: View {
                 }
                 Section("Note") {
                     TextField("Title", text: $title)
-                    TextField("Details…", text: $body_, axis: .vertical)
+                    TextField("Details…", text: $bodyText, axis: .vertical)
                         .lineLimit(4...8)
                 }
                 Section("Tag (optional)") {
@@ -203,12 +308,18 @@ struct NewHandoffSheet: View {
             .navigationTitle("New Handoff Note")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { isPresented = false } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { isPresented = false }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         guard !title.isEmpty else { return }
-                        let entry = HandoffEntry(title: title, body: body_, priority: priority,
-                                                 tag: tag.isEmpty ? nil : tag, date: .now)
+                        let entry = HandoffEntry(
+                            title: title, body: bodyText,
+                            priority: priority,
+                            tag: tag.isEmpty ? nil : tag,
+                            date: .now
+                        )
                         onSave(entry)
                         isPresented = false
                     }
@@ -220,14 +331,26 @@ struct NewHandoffSheet: View {
     }
 }
 
-// MARK: - Handoff Models & Sample Data
+// MARK: - Handoff Models
 
 enum HandoffPriority: String, CaseIterable, Identifiable, Codable {
     case critical, urgent, normal
     var id: String { rawValue }
     var label: String { rawValue.capitalized }
-    var icon: String { self == .critical ? "exclamationmark.triangle.fill" : self == .urgent ? "exclamationmark.circle.fill" : "info.circle.fill" }
-    var color: Color { self == .critical ? AppColors.heavyRed : self == .urgent ? AppColors.warningAmber : AppColors.positiveGreen }
+    var icon: String {
+        switch self {
+        case .critical: return "exclamationmark.triangle.fill"
+        case .urgent:   return "exclamationmark.circle.fill"
+        case .normal:   return "info.circle.fill"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .critical: return AppColors.heavyRed
+        case .urgent:   return AppColors.warningAmber
+        case .normal:   return AppColors.positiveGreen
+        }
+    }
 }
 
 struct HandoffEntry: Identifiable {
@@ -239,25 +362,27 @@ struct HandoffEntry: Identifiable {
     let date: Date
 }
 
-struct CrewMember: Identifiable {
-    let id = UUID()
-    let name: String
-    let role: String
-    let isReady: Bool
-    var initials: String { name.split(separator: " ").compactMap(\.first).map(String.init).joined() }
-    var roleColor: Color { role.contains("Paramedic") ? AppColors.heavyRed : role.contains("EMT") ? AppColors.accent : AppColors.warningAmber }
-}
+// MARK: - Sample Data
 
 enum HandoffSampleData {
     static let entries: [HandoffEntry] = [
-        HandoffEntry(title: "Stretcher Hydraulic – Left Side Weak", body: "Unit 7 stretcher left-side hydraulic is slow to lock. Use manual override for now. Maintenance ticket submitted #4412.", priority: .urgent, tag: "Equipment", date: Date().addingTimeInterval(-3600)),
-        HandoffEntry(title: "Frequent Caller – 4th & Maple", body: "Patient John D., 67, has called 3 times this week. Known COPD. Suggested social work referral — see case notes in CAD.", priority: .normal, tag: "Patient", date: Date().addingTimeInterval(-7200)),
-        HandoffEntry(title: "Construction Zone – River Rd", body: "Bridge construction causes ~4 min delay on River Rd northbound. Use Oak Ave alternate route for District 2 calls.", priority: .normal, tag: "Scene", date: Date().addingTimeInterval(-10800)),
-    ]
-
-    static let crew: [CrewMember] = [
-        CrewMember(name: "Marcus Rivera", role: "Paramedic / Lead", isReady: true),
-        CrewMember(name: "Jenna Walsh", role: "EMT-B", isReady: true),
-        CrewMember(name: "Derek Tong", role: "Driver / EMT-I", isReady: false),
+        HandoffEntry(
+            title: "Stretcher Hydraulic – Left Side Weak",
+            body: "Unit 7 stretcher left-side hydraulic is slow to lock. Use manual override for now. Maintenance ticket #4412.",
+            priority: .urgent, tag: "Equipment",
+            date: Date().addingTimeInterval(-3600)
+        ),
+        HandoffEntry(
+            title: "Frequent Caller – 4th & Maple",
+            body: "Patient John D., 67, has called 3 times this week. Known COPD. Social work referral in CAD.",
+            priority: .normal, tag: "Patient",
+            date: Date().addingTimeInterval(-7200)
+        ),
+        HandoffEntry(
+            title: "Construction Zone – River Rd",
+            body: "Bridge construction causes ~4 min delay northbound. Use Oak Ave alternate for District 2 calls.",
+            priority: .normal, tag: "Scene",
+            date: Date().addingTimeInterval(-10800)
+        ),
     ]
 }

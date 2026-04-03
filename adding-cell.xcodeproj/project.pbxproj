@@ -23,7 +23,8 @@
 		7B18A7E455158463AB293181 /* CheckInSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A83869954B3FF196782E0EBA /* CheckInSheetView.swift */; };
 		80AA165E3653DE623168E05C /* ShiftShieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F98680BCEB9E089740C4284A /* ShiftShieldApp.swift */; };
 		8F595780CC9631701629B6E9 /* ReadinessPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D51D8FD4459F8AE0459A41 /* ReadinessPlaceholderView.swift */; };
-		922233559EE4839D2342D4AD /* HandoffPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B682D3243C18C6F5AB758375 /* HandoffPlaceholderView.swift */; };
+		96218DE14B294F7F6ED9125D /* VoiceNoteSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F14EE2010A0F7017B8285C7 /* VoiceNoteSheet.swift */; };
+		A11533CB3312336F53E17FC3 /* ShiftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A7C9C08BE947BA00CF68AF1 /* ShiftModels.swift */; };
 		A15F51504CF42CFE2C2541C2 /* RecentReadinessCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EF6F71EF2026713AECE302B /* RecentReadinessCard.swift */; };
 		A82EBFC16B2D118756F44EE0 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71754FFC46822DE03E646576 /* MainTabView.swift */; };
 		C9259C0DDDA66ABF0D14516E /* ReadinessHeroCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB5C76C0C0AB629A97AFD9E /* ReadinessHeroCard.swift */; };
@@ -32,10 +33,12 @@
 		D29559FBCF4A3AB65023CDC4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6215759CF796120341F1B8FC /* Assets.xcassets */; };
 		E250CBC059AFA3F12635E7A4 /* RecentCheckInsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 060B7523BBC8F67E16EFC30F /* RecentCheckInsSectionView.swift */; };
 		EBC2650D6D1E9B0255A21C79 /* HeroCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DB54B1AEA3B78D62C56812 /* HeroCardView.swift */; };
+		FC4E0D009FBEACE3BF2FA63D /* ShiftSetupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA53957BEEA7DEBEFE8CC986 /* ShiftSetupSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		060B7523BBC8F67E16EFC30F /* RecentCheckInsSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentCheckInsSectionView.swift; sourceTree = "<group>"; };
+		1F14EE2010A0F7017B8285C7 /* VoiceNoteSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteSheet.swift; sourceTree = "<group>"; };
 		3EF6F71EF2026713AECE302B /* RecentReadinessCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentReadinessCard.swift; sourceTree = "<group>"; };
 		3FA9F11AC3930B5F9B1CCB6E /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
 		411E2E59879F51B12795D955 /* PreShiftChecklistCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreShiftChecklistCard.swift; sourceTree = "<group>"; };
@@ -51,12 +54,13 @@
 		73A7988C75CAECE54241A143 /* TrainingPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingPlaceholderView.swift; sourceTree = "<group>"; };
 		73DB54B1AEA3B78D62C56812 /* HeroCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCardView.swift; sourceTree = "<group>"; };
 		7773FD112BDEB0E93B5B905F /* QuickResourcesSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickResourcesSectionView.swift; sourceTree = "<group>"; };
+		7A7C9C08BE947BA00CF68AF1 /* ShiftModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftModels.swift; sourceTree = "<group>"; };
 		868A140C123890E2A0E1BA53 /* ReadinessLogSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessLogSheet.swift; sourceTree = "<group>"; };
 		8B19C9F4971B7B237496580C /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		96D51D8FD4459F8AE0459A41 /* ReadinessPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessPlaceholderView.swift; sourceTree = "<group>"; };
 		A3366775F50F9702BB30E515 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A83869954B3FF196782E0EBA /* CheckInSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInSheetView.swift; sourceTree = "<group>"; };
-		B682D3243C18C6F5AB758375 /* HandoffPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffPlaceholderView.swift; sourceTree = "<group>"; };
+		BA53957BEEA7DEBEFE8CC986 /* ShiftSetupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftSetupSheet.swift; sourceTree = "<group>"; };
 		C52891A3478F31DC291C4013 /* HandoffDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffDashboardView.swift; sourceTree = "<group>"; };
 		CD2FE98A9AA9FBA607B7FF77 /* WeeklyTrendCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyTrendCardView.swift; sourceTree = "<group>"; };
 		DAEE2B03F57FA85AEF5E3759 /* ReadinessDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessDashboardView.swift; sourceTree = "<group>"; };
@@ -128,6 +132,7 @@
 			children = (
 				8B19C9F4971B7B237496580C /* AppState.swift */,
 				68987A825DBCDCF69B448990 /* ReadinessModels.swift */,
+				7A7C9C08BE947BA00CF68AF1 /* ShiftModels.swift */,
 				607047FED408EF85DE3D0715 /* WellnessModels.swift */,
 			);
 			path = Models;
@@ -136,7 +141,6 @@
 		46CB5D5D6856179A229B11B3 /* Placeholders */ = {
 			isa = PBXGroup;
 			children = (
-				B682D3243C18C6F5AB758375 /* HandoffPlaceholderView.swift */,
 				96D51D8FD4459F8AE0459A41 /* ReadinessPlaceholderView.swift */,
 				73A7988C75CAECE54241A143 /* TrainingPlaceholderView.swift */,
 			);
@@ -182,6 +186,8 @@
 			isa = PBXGroup;
 			children = (
 				C52891A3478F31DC291C4013 /* HandoffDashboardView.swift */,
+				BA53957BEEA7DEBEFE8CC986 /* ShiftSetupSheet.swift */,
+				1F14EE2010A0F7017B8285C7 /* VoiceNoteSheet.swift */,
 			);
 			path = Handoff;
 			sourceTree = "<group>";
@@ -271,7 +277,6 @@
 				5E3BDE176FCA1951B449189C /* AppState.swift in Sources */,
 				7B18A7E455158463AB293181 /* CheckInSheetView.swift in Sources */,
 				1711EA592F905327359814AA /* HandoffDashboardView.swift in Sources */,
-				922233559EE4839D2342D4AD /* HandoffPlaceholderView.swift in Sources */,
 				EBC2650D6D1E9B0255A21C79 /* HeroCardView.swift in Sources */,
 				A82EBFC16B2D118756F44EE0 /* MainTabView.swift in Sources */,
 				50098F1909201760D647F1FB /* MindShieldHomeView.swift in Sources */,
@@ -285,10 +290,13 @@
 				8F595780CC9631701629B6E9 /* ReadinessPlaceholderView.swift in Sources */,
 				E250CBC059AFA3F12635E7A4 /* RecentCheckInsSectionView.swift in Sources */,
 				A15F51504CF42CFE2C2541C2 /* RecentReadinessCard.swift in Sources */,
+				A11533CB3312336F53E17FC3 /* ShiftModels.swift in Sources */,
+				FC4E0D009FBEACE3BF2FA63D /* ShiftSetupSheet.swift in Sources */,
 				80AA165E3653DE623168E05C /* ShiftShieldApp.swift in Sources */,
 				74086DB84AFA12DC80F6CCA6 /* SleepFatigueCardView.swift in Sources */,
 				559CEFB82C8BE784FFA87A44 /* TrainingDashboardView.swift in Sources */,
 				40A1AFC5344DC18DE4FA0129 /* TrainingPlaceholderView.swift in Sources */,
+				96218DE14B294F7F6ED9125D /* VoiceNoteSheet.swift in Sources */,
 				34EE712F998FF3A926003BF9 /* WeeklyTrendCardView.swift in Sources */,
 				06EACA2422820CC951F1F16B /* WellnessModels.swift in Sources */,
 			);

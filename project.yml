@@ -37,6 +37,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleIconName: AppIcon
         ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: "ShiftShield needs microphone access to record voice handoff notes."
+        NSSpeechRecognitionUsageDescription: "ShiftShield uses speech recognition to transcribe your voice into handoff notes."
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen:
