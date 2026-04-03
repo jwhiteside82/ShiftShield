@@ -21,7 +21,6 @@
 		6E24E9A80D50106C5FE8692F /* ReadinessLogSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868A140C123890E2A0E1BA53 /* ReadinessLogSheet.swift */; };
 		74086DB84AFA12DC80F6CCA6 /* SleepFatigueCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A89CB49D74C549F13561C0 /* SleepFatigueCardView.swift */; };
 		7B18A7E455158463AB293181 /* CheckInSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A83869954B3FF196782E0EBA /* CheckInSheetView.swift */; };
-		7F1D6EFC9823515005AF8AED /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E1917769DF4F6FC5D6A26FB0 /* LaunchScreen.storyboard */; };
 		80AA165E3653DE623168E05C /* ShiftShieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F98680BCEB9E089740C4284A /* ShiftShieldApp.swift */; };
 		8F595780CC9631701629B6E9 /* ReadinessPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D51D8FD4459F8AE0459A41 /* ReadinessPlaceholderView.swift */; };
 		922233559EE4839D2342D4AD /* HandoffPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B682D3243C18C6F5AB758375 /* HandoffPlaceholderView.swift */; };
@@ -48,7 +47,6 @@
 		6A49ADD0EEAF8148A2DD218F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6B9725B7BEEC584FEFBCD9E2 /* MindShieldHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MindShieldHomeView.swift; sourceTree = "<group>"; };
 		6DB5C76C0C0AB629A97AFD9E /* ReadinessHeroCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessHeroCard.swift; sourceTree = "<group>"; };
-		703129D541762C8104AAC9FA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		71754FFC46822DE03E646576 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		73A7988C75CAECE54241A143 /* TrainingPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingPlaceholderView.swift; sourceTree = "<group>"; };
 		73DB54B1AEA3B78D62C56812 /* HeroCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCardView.swift; sourceTree = "<group>"; };
@@ -91,7 +89,6 @@
 			children = (
 				6215759CF796120341F1B8FC /* Assets.xcassets */,
 				6A49ADD0EEAF8148A2DD218F /* Info.plist */,
-				E1917769DF4F6FC5D6A26FB0 /* LaunchScreen.storyboard */,
 				0AF9D23F6D6D888144E1A0FA /* App */,
 				E24C075975996176F8D8DF18 /* Handoff */,
 				00D62747DFE0B6780CB28D02 /* MindShield */,
@@ -260,7 +257,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				D29559FBCF4A3AB65023CDC4 /* Assets.xcassets in Resources */,
-				7F1D6EFC9823515005AF8AED /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -299,17 +295,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXVariantGroup section */
-		E1917769DF4F6FC5D6A26FB0 /* LaunchScreen.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				703129D541762C8104AAC9FA /* Base */,
-			);
-			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		2293D036F633F7247CD6DC79 /* Release */ = {

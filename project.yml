@@ -39,7 +39,9 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
-        UILaunchStoryboardName: LaunchScreen
+        UILaunchScreen:
+          UIColorName: ''
+          UIImageName: ''
         UIRequiredDeviceCapabilities: [arm64]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
