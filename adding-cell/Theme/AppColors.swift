@@ -9,6 +9,7 @@ enum AppColors {
     // Semantic
     static let cardBackground = Color("CardBG")
     static let surfaceBackground = Color("SurfaceBG")
+    static let primaryText = Color.primary
     static let subtleText = Color("SubtleText")
     static let warningAmber = Color("WarningAmber")
     static let positiveGreen = Color("PositiveGreen")

@@ -12,13 +12,18 @@ class AppState: ObservableObject {
     @Published var readinessEntries: [ReadinessEntry] = [] {
         didSet { saveReadiness() }
     }
+    @Published var imsafeEntries: [IMSAFEEntry] = [] {
+        didSet { saveIMSAFE() }
+    }
 
     private let checkInsKey = "wellness_checkins"
     private let readinessKey = "readiness_entries"
+    private let imsafeKey = "imsafe_entries"
 
     init() {
         loadCheckIns()
         loadReadiness()
+        loadIMSAFE()
     }
 
     // MARK: Check-Ins
@@ -64,6 +69,27 @@ class AppState: ObservableObject {
             return
         }
         readinessEntries = decoded
+    }
+
+    // MARK: IMSAFE
+
+    func addIMSAFE(_ entry: IMSAFEEntry) {
+        imsafeEntries.insert(entry, at: 0)
+    }
+
+    private func saveIMSAFE() {
+        if let data = try? JSONEncoder().encode(imsafeEntries) {
+            UserDefaults.standard.set(data, forKey: imsafeKey)
+        }
+    }
+
+    private func loadIMSAFE() {
+        guard let data = UserDefaults.standard.data(forKey: imsafeKey),
+              let decoded = try? JSONDecoder().decode([IMSAFEEntry].self, from: data) else {
+            imsafeEntries = []
+            return
+        }
+        imsafeEntries = decoded
     }
 
     // MARK: Computed
