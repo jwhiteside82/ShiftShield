@@ -26,7 +26,7 @@ struct PreShiftChecklistCard: View {
     private var headerRow: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Pre-Shift Checklist")
+                Text("Shift Checklist")
                     .font(.headline)
                 Text("\(completedCount) of \(items.count) complete")
                     .font(.caption)

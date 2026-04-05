@@ -65,11 +65,15 @@ extension SampleData {
     ]
 
     static let defaultChecklist: [ChecklistItem] = [
-        ChecklistItem(title: "PPE Inspected", icon: "shield.checkered"),
-        ChecklistItem(title: "Medications Verified", icon: "cross.case.fill"),
-        ChecklistItem(title: "Radio Tested", icon: "radio"),
-        ChecklistItem(title: "Vehicle Walk-Around", icon: "car.side"),
-        ChecklistItem(title: "Hydrated & Fueled", icon: "drop.fill"),
-        ChecklistItem(title: "Briefed on Active Calls", icon: "doc.text.fill"),
+        ChecklistItem(title: "Inventory Check",              icon: "list.clipboard.fill"),
+        ChecklistItem(title: "Vehicle Check",                icon: "car.side.fill"),
+        ChecklistItem(title: "Face-To-Face Narcotics Check", icon: "cross.case.fill"),
+        ChecklistItem(title: "Spare Truck(s) Check",         icon: "truck.box.fill"),
+        ChecklistItem(title: "Daily Duties",                 icon: "checkmark.rectangle.fill"),
+        ChecklistItem(title: "Proper Attire for Weather",    icon: "thermometer.medium"),
+        ChecklistItem(title: "PPE Inspected",                icon: "shield.checkered"),
+        ChecklistItem(title: "Radio Tested",                 icon: "radio"),
+        ChecklistItem(title: "Hydrated & Fueled",            icon: "drop.fill"),
+        ChecklistItem(title: "Briefed on Active Calls",      icon: "doc.text.fill"),
     ]
 }

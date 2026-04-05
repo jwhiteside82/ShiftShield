@@ -39,6 +39,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSMicrophoneUsageDescription: "ShiftShield needs microphone access to record voice handoff notes."
         NSSpeechRecognitionUsageDescription: "ShiftShield uses speech recognition to transcribe your voice into handoff notes."
+        NSUserNotificationsUsageDescription: "ShiftShield sends alerts when your readiness score is low and daily shift change reminders at 0800."
         LSRequiresIPhoneOS: true
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen:

@@ -26,6 +26,10 @@ struct ShiftShieldApp: App {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
                     withAnimation { showSplash = false }
                 }
+                NotificationManager.shared.requestPermission()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    NotificationManager.shared.scheduleShiftChangeReminder()
+                }
             }
         }
     }

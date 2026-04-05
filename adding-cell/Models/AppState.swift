@@ -46,6 +46,9 @@ class AppState: ObservableObject {
 
     func addReadiness(_ entry: ReadinessEntry) {
         readinessEntries.insert(entry, at: 0)
+        if entry.readinessScore < 50 {
+            NotificationManager.shared.sendLowReadinessAlert(score: entry.readinessScore)
+        }
     }
 
     private func saveReadiness() {

@@ -30,6 +30,8 @@
 	<string>ShiftShield needs microphone access to record voice handoff notes.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>ShiftShield uses speech recognition to transcribe your voice into handoff notes.</string>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>ShiftShield sends alerts when your readiness score is low and daily shift change reminders at 0800.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>
