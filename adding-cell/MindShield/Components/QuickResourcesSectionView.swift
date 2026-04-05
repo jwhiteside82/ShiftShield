@@ -2,35 +2,68 @@ import SwiftUI
 
 struct QuickResourcesSectionView: View {
     private let resources = SampleData.resources
+    @State private var selectedResource: WellnessResource?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Support & Resources")
                 .font(.headline)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+                spacing: 12
+            ) {
                 ForEach(resources) { res in
-                    resourceCard(res)
+                    Button {
+                        selectedResource = res
+                    } label: {
+                        resourceCard(res)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
+        }
+        .sheet(item: $selectedResource) { res in
+            ResourceDetailView(resource: res)
         }
     }
 
     private func resourceCard(_ res: WellnessResource) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: res.icon)
-                .font(.title3)
-                .foregroundStyle(Color(res.color))
+            HStack {
+                Image(systemName: res.icon)
+                    .font(.title3)
+                    .foregroundStyle(namedColor(res.color))
+                Spacer()
+                if res.detail != nil {
+                    Image(systemName: "chevron.right")
+                        .font(.caption2)
+                        .foregroundStyle(AppColors.subtleText)
+                }
+            }
             Text(res.title)
                 .font(.subheadline).fontWeight(.semibold)
-                .lineLimit(1)
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
             Text(res.subtitle)
                 .font(.caption)
                 .foregroundStyle(AppColors.subtleText)
                 .lineLimit(2)
+                .multilineTextAlignment(.leading)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(AppColors.cardBackground)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func namedColor(_ name: String) -> Color {
+        switch name {
+        case "AccentTeal":    return AppColors.accent
+        case "PositiveGreen": return AppColors.positiveGreen
+        case "WarningAmber":  return AppColors.warningAmber
+        case "HeavyRed":      return AppColors.heavyRed
+        default:              return AppColors.accent
+        }
     }
 }

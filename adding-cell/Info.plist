@@ -26,6 +26,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ShiftShield uses your location to show the local weather forecast on your shift handoff dashboard.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>ShiftShield needs microphone access to record voice handoff notes.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

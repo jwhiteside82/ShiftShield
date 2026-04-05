@@ -12,6 +12,7 @@ struct HandoffDashboardView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     shiftBanner
+                    WeatherCard()
                     crewStatusCard
                     handoffList
                     Spacer(minLength: 40)
