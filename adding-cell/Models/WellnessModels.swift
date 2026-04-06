@@ -1,4 +1,56 @@
 import Foundation
+import SwiftUI
+
+// MARK: - Mood
+
+enum MoodLevel: Int, CaseIterable, Codable, Identifiable {
+    case terrible = 1, poor, okay, good, great
+    var id: Int { rawValue }
+
+    var label: String {
+        switch self {
+        case .terrible: return "Rough"
+        case .poor:     return "Low"
+        case .okay:     return "Okay"
+        case .good:     return "Good"
+        case .great:    return "Great"
+        }
+    }
+    var emoji: String {
+        switch self {
+        case .terrible: return "😔"
+        case .poor:     return "😕"
+        case .okay:     return "😐"
+        case .good:     return "🙂"
+        case .great:    return "😊"
+        }
+    }
+    var colorName: String {
+        switch self {
+        case .terrible: return "HeavyRed"
+        case .poor:     return "WarningAmber"
+        case .okay:     return "AccentTeal"
+        case .good:     return "PositiveGreen"
+        case .great:    return "PositiveGreen"
+        }
+    }
+}
+
+struct MoodEntry: Identifiable, Codable {
+    let id: UUID
+    let date: Date
+    let mood: MoodLevel
+    let tags: [String]
+    let note: String?
+
+    init(id: UUID = UUID(), date: Date = .now, mood: MoodLevel, tags: [String] = [], note: String? = nil) {
+        self.id = id
+        self.date = date
+        self.mood = mood
+        self.tags = tags
+        self.note = note
+    }
+}
 
 // MARK: - Check-In
 

@@ -4,6 +4,7 @@ struct MindShieldHomeView: View {
     @EnvironmentObject private var state: AppState
     @State private var showCheckIn = false
     @State private var showIMSAFE = false
+    @State private var showMoodTracking = false
 
     var body: some View {
         NavigationStack {
@@ -11,6 +12,8 @@ struct MindShieldHomeView: View {
                 VStack(spacing: 20) {
                     HeroCardView(showCheckIn: $showCheckIn, showIMSAFE: $showIMSAFE)
                     IMSAFERecentBannerView()
+                        .environmentObject(state)
+                    MoodSummaryCardView(onTap: { showMoodTracking = true })
                         .environmentObject(state)
                     WeeklyTrendCardView()
                         .environmentObject(state)
@@ -33,6 +36,9 @@ struct MindShieldHomeView: View {
                         Button { showIMSAFE = true } label: {
                             Label("I.M.S.A.F.E. Check", systemImage: "checklist.checked")
                         }
+                        Button { showMoodTracking = true } label: {
+                            Label("Log Mood", systemImage: "face.smiling")
+                        }
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.title3)
@@ -45,6 +51,9 @@ struct MindShieldHomeView: View {
             }
             .sheet(isPresented: $showIMSAFE) {
                 IMSAFEView(isPresented: $showIMSAFE).environmentObject(state)
+            }
+            .navigationDestination(isPresented: $showMoodTracking) {
+                MoodTrackingView().environmentObject(state)
             }
         }
     }

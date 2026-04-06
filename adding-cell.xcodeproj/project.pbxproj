@@ -28,10 +28,12 @@
 		80AA165E3653DE623168E05C /* ShiftShieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F98680BCEB9E089740C4284A /* ShiftShieldApp.swift */; };
 		8F595780CC9631701629B6E9 /* ReadinessPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D51D8FD4459F8AE0459A41 /* ReadinessPlaceholderView.swift */; };
 		96218DE14B294F7F6ED9125D /* VoiceNoteSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F14EE2010A0F7017B8285C7 /* VoiceNoteSheet.swift */; };
+		9B0402C4BBD37C800D1A4773 /* MoodTrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C6C2B76FC4ED997767BF31B /* MoodTrackingView.swift */; };
 		9F7DA5398874A853DAD8A505 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F70EAD1C6464B08981215A /* NotificationManager.swift */; };
 		A11533CB3312336F53E17FC3 /* ShiftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A7C9C08BE947BA00CF68AF1 /* ShiftModels.swift */; };
 		A15F51504CF42CFE2C2541C2 /* RecentReadinessCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EF6F71EF2026713AECE302B /* RecentReadinessCard.swift */; };
 		A82EBFC16B2D118756F44EE0 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71754FFC46822DE03E646576 /* MainTabView.swift */; };
+		BA975074D3FFB9D20C35A815 /* MoodSummaryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138968CD7D7C92B6982DA1B6 /* MoodSummaryCardView.swift */; };
 		C9259C0DDDA66ABF0D14516E /* ReadinessHeroCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB5C76C0C0AB629A97AFD9E /* ReadinessHeroCard.swift */; };
 		CDA25C20F807C9CE3A93B950 /* IMSAFEModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8664DE92B1A59EFBEC499AAA /* IMSAFEModels.swift */; };
 		CE70642C326891A87690D459 /* ReadinessDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAEE2B03F57FA85AEF5E3759 /* ReadinessDashboardView.swift */; };
@@ -45,7 +47,9 @@
 
 /* Begin PBXFileReference section */
 		060B7523BBC8F67E16EFC30F /* RecentCheckInsSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentCheckInsSectionView.swift; sourceTree = "<group>"; };
+		0C6C2B76FC4ED997767BF31B /* MoodTrackingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodTrackingView.swift; sourceTree = "<group>"; };
 		106377120B78ED07C2736B41 /* adding-cell.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "adding-cell.entitlements"; sourceTree = "<group>"; };
+		138968CD7D7C92B6982DA1B6 /* MoodSummaryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodSummaryCardView.swift; sourceTree = "<group>"; };
 		1F14EE2010A0F7017B8285C7 /* VoiceNoteSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceNoteSheet.swift; sourceTree = "<group>"; };
 		3EF6F71EF2026713AECE302B /* RecentReadinessCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentReadinessCard.swift; sourceTree = "<group>"; };
 		3FA9F11AC3930B5F9B1CCB6E /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
@@ -90,6 +94,7 @@
 				A83869954B3FF196782E0EBA /* CheckInSheetView.swift */,
 				A1F1CF1D1ECF06CDCE58AA2D /* IMSAFEView.swift */,
 				6B9725B7BEEC584FEFBCD9E2 /* MindShieldHomeView.swift */,
+				0C6C2B76FC4ED997767BF31B /* MoodTrackingView.swift */,
 				6EA07C018AE67B91A0BA7561 /* ResourceDetailView.swift */,
 				7D094052E1380566192FA23A /* SelfAssessmentView.swift */,
 				240CB00793F675ECAE0DDF66 /* Components */,
@@ -129,6 +134,7 @@
 			isa = PBXGroup;
 			children = (
 				73DB54B1AEA3B78D62C56812 /* HeroCardView.swift */,
+				138968CD7D7C92B6982DA1B6 /* MoodSummaryCardView.swift */,
 				7773FD112BDEB0E93B5B905F /* QuickResourcesSectionView.swift */,
 				060B7523BBC8F67E16EFC30F /* RecentCheckInsSectionView.swift */,
 				CD2FE98A9AA9FBA607B7FF77 /* WeeklyTrendCardView.swift */,
@@ -305,6 +311,8 @@
 				2C71C3E84243C882AEF83F01 /* IMSAFEView.swift in Sources */,
 				A82EBFC16B2D118756F44EE0 /* MainTabView.swift in Sources */,
 				50098F1909201760D647F1FB /* MindShieldHomeView.swift in Sources */,
+				BA975074D3FFB9D20C35A815 /* MoodSummaryCardView.swift in Sources */,
+				9B0402C4BBD37C800D1A4773 /* MoodTrackingView.swift in Sources */,
 				9F7DA5398874A853DAD8A505 /* NotificationManager.swift in Sources */,
 				0936C726C4BD3018BB45B0C0 /* OnboardingView.swift in Sources */,
 				0C6D4780AEB10337E0CDB7D0 /* PreShiftChecklistCard.swift in Sources */,
