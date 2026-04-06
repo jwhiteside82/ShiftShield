@@ -4,6 +4,10 @@ struct PreShiftChecklistCard: View {
     @State private var items: [ChecklistItem] = SampleData.defaultChecklist
     @State private var isExpanded = true
 
+    private var isExpiredMedsDay: Bool {
+        Calendar.current.component(.day, from: Date()) == 25
+    }
+
     private var completedCount: Int { items.filter(\.isChecked).count }
     private var progress: Double { Double(completedCount) / Double(items.count) }
 
@@ -60,7 +64,8 @@ struct PreShiftChecklistCard: View {
     }
 
     private func checklistRow(item: Binding<ChecklistItem>) -> some View {
-        Button {
+        let isExpiredMeds = item.wrappedValue.title == "Expired Medications/Supplies"
+        return Button {
             withAnimation(.spring(response: 0.25)) { item.isChecked.wrappedValue.toggle() }
         } label: {
             HStack(spacing: 12) {
@@ -69,13 +74,21 @@ struct PreShiftChecklistCard: View {
                     .font(.title3)
                 Image(systemName: item.wrappedValue.icon)
                     .font(.caption)
-                    .foregroundStyle(AppColors.accent)
+                    .foregroundStyle(isExpiredMeds ? AppColors.warningAmber : AppColors.accent)
                     .frame(width: 20)
                 Text(item.wrappedValue.title)
                     .font(.subheadline)
                     .foregroundStyle(item.isChecked.wrappedValue ? AppColors.subtleText : .primary)
                     .strikethrough(item.isChecked.wrappedValue, color: AppColors.subtleText)
                 Spacer()
+                if isExpiredMeds {
+                    Text("Monthly")
+                        .font(.caption2).fontWeight(.semibold)
+                        .foregroundStyle(AppColors.warningAmber)
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(AppColors.warningAmber.opacity(0.15))
+                        .clipShape(Capsule())
+                }
             }
         }
         .buttonStyle(.plain)

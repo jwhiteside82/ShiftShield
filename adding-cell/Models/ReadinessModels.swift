@@ -64,16 +64,19 @@ extension SampleData {
         ReadinessEntry(date: Calendar.current.date(byAdding: .day, value: -4, to: .now)!, sleepHours: 4, fatigueLevel: 5, stressLevel: 4, hydration: false, priorInjury: true),
     ]
 
-    static let defaultChecklist: [ChecklistItem] = [
-        ChecklistItem(title: "Inventory Check",              icon: "list.clipboard.fill"),
-        ChecklistItem(title: "Vehicle Check",                icon: "car.side.fill"),
-        ChecklistItem(title: "Face-To-Face Narcotics Check", icon: "cross.case.fill"),
-        ChecklistItem(title: "Spare Truck(s) Check",         icon: "truck.box.fill"),
-        ChecklistItem(title: "Daily Duties",                 icon: "checkmark.rectangle.fill"),
-        ChecklistItem(title: "Proper Attire for Weather",    icon: "thermometer.medium"),
-        ChecklistItem(title: "PPE Inspected",                icon: "shield.checkered"),
-        ChecklistItem(title: "Radio Tested",                 icon: "radio"),
-        ChecklistItem(title: "Hydrated & Fueled",            icon: "drop.fill"),
-        ChecklistItem(title: "Briefed on Active Calls",      icon: "doc.text.fill"),
-    ]
+    static let defaultChecklist: [ChecklistItem] = {
+        let day = Calendar.current.component(.day, from: Date())
+        var items: [ChecklistItem] = [
+            ChecklistItem(title: "Inventory Check",              icon: "list.clipboard.fill"),
+            ChecklistItem(title: "Vehicle Check",                icon: "car.side.fill"),
+            ChecklistItem(title: "Face-To-Face Narcotics Check", icon: "cross.case.fill"),
+            ChecklistItem(title: "Spare Truck(s) Check",         icon: "truck.box.fill"),
+            ChecklistItem(title: "Daily Duties",                 icon: "checkmark.rectangle.fill"),
+            ChecklistItem(title: "Proper Attire for Weather",    icon: "thermometer.medium"),
+        ]
+        if day == 25 {
+            items.append(ChecklistItem(title: "Expired Medications/Supplies", icon: "pill.fill"))
+        }
+        return items
+    }()
 }

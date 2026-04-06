@@ -5,7 +5,9 @@ struct HandoffDashboardView: View {
     @State private var showNewHandoff = false
     @State private var showVoiceNote = false
     @State private var showShiftSetup = false
+    @State private var showLeadershipNote = false
     @State private var handoffs: [HandoffEntry] = HandoffSampleData.entries
+    @State private var leadershipNotes: [LeadershipNote] = LeadershipNoteSampleData.notes
 
     var body: some View {
         NavigationStack {
@@ -13,6 +15,7 @@ struct HandoffDashboardView: View {
                 VStack(spacing: 20) {
                     shiftBanner
                     WeatherCard()
+                    leadershipNotesCard
                     crewStatusCard
                     handoffList
                     Spacer(minLength: 40)
@@ -35,6 +38,11 @@ struct HandoffDashboardView: View {
             }
             .sheet(isPresented: $showShiftSetup) {
                 ShiftSetupSheet(isPresented: $showShiftSetup)
+            }
+            .sheet(isPresented: $showLeadershipNote) {
+                LeadershipNoteSheet(isPresented: $showLeadershipNote) { note in
+                    withAnimation { leadershipNotes.insert(note, at: 0) }
+                }
             }
         }
     }
@@ -188,6 +196,72 @@ struct HandoffDashboardView: View {
                     .foregroundStyle(AppColors.positiveGreen)
             }
         }
+    }
+
+    // MARK: - Leadership Notes Card
+
+    private var leadershipNotesCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("Leadership Notes", systemImage: "star.fill")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Spacer()
+                Button {
+                    showLeadershipNote = true
+                } label: {
+                    Label("Add", systemImage: "plus")
+                        .font(.caption).fontWeight(.semibold)
+                        .foregroundStyle(AppColors.accent)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(AppColors.accent.opacity(0.12))
+                        .clipShape(Capsule())
+                }
+            }
+            if leadershipNotes.isEmpty {
+                HStack(spacing: 10) {
+                    Image(systemName: "tray").foregroundStyle(AppColors.subtleText)
+                    Text("No leadership notes for today")
+                        .font(.caption).foregroundStyle(AppColors.subtleText)
+                }
+                .padding(.vertical, 6)
+            } else {
+                ForEach(leadershipNotes) { note in
+                    leadershipNoteRow(note)
+                    if note.id != leadershipNotes.last?.id { Divider() }
+                }
+            }
+        }
+        .padding(18)
+        .background(
+            LinearGradient(
+                colors: [AppColors.warningAmber.opacity(0.08), AppColors.cardBackground],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            )
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(AppColors.warningAmber.opacity(0.25), lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private func leadershipNoteRow(_ note: LeadershipNote) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(note.authorTitle)
+                    .font(.caption).fontWeight(.semibold)
+                    .foregroundStyle(AppColors.warningAmber)
+                Spacer()
+                Text(relativeTime(note.date))
+                    .font(.caption2).foregroundStyle(AppColors.subtleText)
+            }
+            Text(note.body)
+                .font(.subheadline)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 4)
     }
 
     // MARK: - Handoff List
@@ -363,7 +437,73 @@ struct HandoffEntry: Identifiable {
     let date: Date
 }
 
-// MARK: - Sample Data
+// MARK: - Leadership Note Model
+
+struct LeadershipNote: Identifiable {
+    let id = UUID()
+    let authorTitle: String
+    let body: String
+    let date: Date
+}
+
+// MARK: - Leadership Note Sheet
+
+struct LeadershipNoteSheet: View {
+    @Binding var isPresented: Bool
+    let onSave: (LeadershipNote) -> Void
+
+    @State private var authorTitle = ""
+    @State private var noteText = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Author / Title") {
+                    TextField("e.g. Shift Supervisor, Captain", text: $authorTitle)
+                }
+                Section("Note for the Day") {
+                    TextField("Enter your message for the crew…", text: $noteText, axis: .vertical)
+                        .lineLimit(5...12)
+                }
+            }
+            .navigationTitle("Leadership Note")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { isPresented = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Post") {
+                        guard !noteText.isEmpty else { return }
+                        let note = LeadershipNote(
+                            authorTitle: authorTitle.isEmpty ? "Leadership" : authorTitle,
+                            body: noteText,
+                            date: .now
+                        )
+                        onSave(note)
+                        isPresented = false
+                    }
+                    .fontWeight(.semibold).tint(AppColors.warningAmber)
+                    .disabled(noteText.isEmpty)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Leadership Sample Data
+
+enum LeadershipNoteSampleData {
+    static let notes: [LeadershipNote] = [
+        LeadershipNote(
+            authorTitle: "Shift Supervisor",
+            body: "Great work yesterday everyone. Stay sharp on response times — we had two units above target. Focus on hydration, it's going to be a warm one. Check your radios before first call.",
+            date: Date().addingTimeInterval(-1800)
+        )
+    ]
+}
+
+// MARK: - Handoff Sample Data
 
 enum HandoffSampleData {
     static let entries: [HandoffEntry] = [
