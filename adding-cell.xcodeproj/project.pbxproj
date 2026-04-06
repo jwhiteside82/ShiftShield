@@ -17,6 +17,7 @@
 		34248BDD92B4C65B63BCC846 /* ReadinessModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68987A825DBCDCF69B448990 /* ReadinessModels.swift */; };
 		34EE712F998FF3A926003BF9 /* WeeklyTrendCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD2FE98A9AA9FBA607B7FF77 /* WeeklyTrendCardView.swift */; };
 		40A1AFC5344DC18DE4FA0129 /* TrainingPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A7988C75CAECE54241A143 /* TrainingPlaceholderView.swift */; };
+		4F3A2404739BDE7969218AA9 /* SelfAssessmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D094052E1380566192FA23A /* SelfAssessmentView.swift */; };
 		50098F1909201760D647F1FB /* MindShieldHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B9725B7BEEC584FEFBCD9E2 /* MindShieldHomeView.swift */; };
 		559CEFB82C8BE784FFA87A44 /* TrainingDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C7EB9AAB0B057843E0AE2DE /* TrainingDashboardView.swift */; };
 		5E3BDE176FCA1951B449189C /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B19C9F4971B7B237496580C /* AppState.swift */; };
@@ -63,6 +64,7 @@
 		73DB54B1AEA3B78D62C56812 /* HeroCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCardView.swift; sourceTree = "<group>"; };
 		7773FD112BDEB0E93B5B905F /* QuickResourcesSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickResourcesSectionView.swift; sourceTree = "<group>"; };
 		7A7C9C08BE947BA00CF68AF1 /* ShiftModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftModels.swift; sourceTree = "<group>"; };
+		7D094052E1380566192FA23A /* SelfAssessmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelfAssessmentView.swift; sourceTree = "<group>"; };
 		8664DE92B1A59EFBEC499AAA /* IMSAFEModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IMSAFEModels.swift; sourceTree = "<group>"; };
 		868A140C123890E2A0E1BA53 /* ReadinessLogSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessLogSheet.swift; sourceTree = "<group>"; };
 		8B19C9F4971B7B237496580C /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
@@ -89,6 +91,7 @@
 				A1F1CF1D1ECF06CDCE58AA2D /* IMSAFEView.swift */,
 				6B9725B7BEEC584FEFBCD9E2 /* MindShieldHomeView.swift */,
 				6EA07C018AE67B91A0BA7561 /* ResourceDetailView.swift */,
+				7D094052E1380566192FA23A /* SelfAssessmentView.swift */,
 				240CB00793F675ECAE0DDF66 /* Components */,
 			);
 			path = MindShield;
@@ -314,6 +317,7 @@
 				E250CBC059AFA3F12635E7A4 /* RecentCheckInsSectionView.swift in Sources */,
 				A15F51504CF42CFE2C2541C2 /* RecentReadinessCard.swift in Sources */,
 				7033E7304B2616BD6C3CAC1F /* ResourceDetailView.swift in Sources */,
+				4F3A2404739BDE7969218AA9 /* SelfAssessmentView.swift in Sources */,
 				A11533CB3312336F53E17FC3 /* ShiftModels.swift in Sources */,
 				FC4E0D009FBEACE3BF2FA63D /* ShiftSetupSheet.swift in Sources */,
 				80AA165E3653DE623168E05C /* ShiftShieldApp.swift in Sources */,

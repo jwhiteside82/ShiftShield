@@ -60,6 +60,59 @@ struct AnxietyTechnique: Identifiable {
     let durationLabel: String
 }
 
+// MARK: - Therapist Resource
+
+struct TherapistResource: Identifiable {
+    let id = UUID()
+    let name: String
+    let description: String
+    let website: String
+    let specialNote: String?
+    let icon: String
+}
+
+// MARK: - Financial Resource
+
+struct FinancialResource: Identifiable {
+    let id = UUID()
+    let name: String
+    let description: String
+    let website: String
+    let phone: String?
+    let icon: String
+}
+
+// MARK: - Resource Category (extended)
+
+enum ResourceCategory: String, CaseIterable, Identifiable {
+    case therapists = "Find a Therapist"
+    case financial = "Financial Stability"
+    case assessments = "Self-Assessments"
+
+    var id: String { rawValue }
+    var icon: String {
+        switch self {
+        case .therapists:  return "brain.head.profile"
+        case .financial:   return "dollarsign.circle.fill"
+        case .assessments: return "checkmark.rectangle.fill"
+        }
+    }
+    var color: String {
+        switch self {
+        case .therapists:  return "PurpleVibe"
+        case .financial:   return "PositiveGreen"
+        case .assessments: return "BlueCalm"
+        }
+    }
+    var subtitle: String {
+        switch self {
+        case .therapists:  return "Directories to find first-responder-friendly therapists"
+        case .financial:   return "Tools & organizations to support financial health"
+        case .assessments: return "Validated self-assessments for stress, burnout & PTSD"
+        }
+    }
+}
+
 // MARK: - Sample Data
 
 enum SampleData {
@@ -243,6 +296,320 @@ enum SampleData {
                 website: "https://www.firstrespondercenter.org",
                 email: nil,
                 techniques: []
+            )
+        ),
+        WellnessResource(
+            icon: "brain.head.profile",
+            title: "Find a Therapist",
+            subtitle: "Directories to find first-responder-friendly mental health providers",
+            color: "PurpleVibe",
+            detail: ResourceDetail(
+                description: "Finding a therapist who understands the unique demands of first responder work makes a significant difference in treatment outcomes. Use these trusted directories to locate providers near you.",
+                phone: nil,
+                website: nil,
+                email: nil,
+                techniques: []
+            )
+        ),
+        WellnessResource(
+            icon: "dollarsign.circle.fill",
+            title: "Financial Stability",
+            subtitle: "Tools and organizations to support your financial wellbeing",
+            color: "PositiveGreen",
+            detail: ResourceDetail(
+                description: "Financial stress is one of the top contributors to occupational burnout. These resources offer free or low-cost financial counseling, emergency funds, and planning tools for first responders.",
+                phone: nil,
+                website: nil,
+                email: nil,
+                techniques: []
+            )
+        ),
+        WellnessResource(
+            icon: "checkmark.rectangle.fill",
+            title: "Self-Assessments",
+            subtitle: "Validated tools to measure stress, burnout, PTSD & overall wellbeing",
+            color: "BlueCalm",
+            detail: ResourceDetail(
+                description: "These clinically validated self-assessments help you understand where you stand. Results are private and stored only on your device. Always consult a professional for diagnosis.",
+                phone: nil,
+                website: nil,
+                email: nil,
+                techniques: []
+            )
+        ),
+    ]
+
+    // MARK: Therapist Directories
+
+    static let therapistResources: [TherapistResource] = [
+        TherapistResource(
+            name: "Psychology Today Therapist Finder",
+            description: "The largest online therapist directory. Filter by specialty, insurance, location, and whether the provider has first responder experience.",
+            website: "https://www.psychologytoday.com/us/therapists",
+            specialNote: "Filter by 'First Responders' under specialty",
+            icon: "person.crop.circle.fill.badge.checkmark"
+        ),
+        TherapistResource(
+            name: "Open Path Collective",
+            description: "Provides affordable in-office and online sessions ($30–$80) for individuals in financial need. Many therapists specialize in trauma and occupational stress.",
+            website: "https://openpathcollective.org",
+            specialNote: "Reduced-cost sessions $30–$80",
+            icon: "arrow.triangle.2.circlepath.circle.fill"
+        ),
+        TherapistResource(
+            name: "Give an Hour",
+            description: "Connects first responders and veterans with mental health providers who volunteer their time. Free sessions available in all 50 states.",
+            website: "https://www.giveanhour.org",
+            specialNote: "Free sessions for first responders",
+            icon: "clock.badge.checkmark.fill"
+        ),
+        TherapistResource(
+            name: "EMDR International Association",
+            description: "EMDR (Eye Movement Desensitization & Reprocessing) is highly effective for trauma and PTSD. This directory finds certified EMDR therapists near you.",
+            website: "https://www.emdria.org/find-a-therapist",
+            specialNote: "Recommended for trauma & PTSD",
+            icon: "eye.fill"
+        ),
+        TherapistResource(
+            name: "Therapy for Black Men",
+            description: "A directory dedicated to connecting Black men and boys with therapists who specialize in their unique experiences, including first responder stress.",
+            website: "https://therapyforblackmen.org",
+            specialNote: "Culturally affirming providers",
+            icon: "person.fill"
+        ),
+        TherapistResource(
+            name: "National Queer & Trans Therapists",
+            description: "A healing justice organization offering a directory of queer and trans therapists who are also BIPOC or allies, including those with first responder experience.",
+            website: "https://www.nqttcn.com",
+            specialNote: "LGBTQ+ affirming providers",
+            icon: "heart.fill"
+        ),
+    ]
+
+    // MARK: Financial Resources
+
+    static let financialResources: [FinancialResource] = [
+        FinancialResource(
+            name: "NFCC – Financial Counseling",
+            description: "The National Foundation for Credit Counseling offers free and low-cost financial counseling, debt management, and budgeting help through certified counselors nationwide.",
+            website: "https://www.nfcc.org",
+            phone: "1-800-388-2227",
+            icon: "chart.pie.fill"
+        ),
+        FinancialResource(
+            name: "First Responder Financial",
+            description: "Financial planning services specifically for first responders. Offers guidance on pension plans, disability coverage, and retirement strategies unique to public safety careers.",
+            website: "https://firstresponderfinancial.com",
+            phone: nil,
+            icon: "shield.lefthalf.filled"
+        ),
+        FinancialResource(
+            name: "AFSCME Financial Assistance",
+            description: "AFSCME provides emergency financial assistance, legal services, and benefits counseling for eligible public safety workers facing unexpected hardship.",
+            website: "https://www.afscme.org",
+            phone: "1-800-232-7236",
+            icon: "building.2.fill"
+        ),
+        FinancialResource(
+            name: "SAVEfirst (Soldiers & First Responders)",
+            description: "Free financial wellness program offering one-on-one coaching, debt reduction strategies, and savings plans tailored for active first responders.",
+            website: "https://www.savefirst.org",
+            phone: nil,
+            icon: "banknote.fill"
+        ),
+        FinancialResource(
+            name: "IAFF Financial Assistance Fund",
+            description: "The International Association of Fire Fighters provides emergency financial assistance to members facing hardship due to illness, injury, or disaster.",
+            website: "https://www.iaff.org/resources",
+            phone: "1-202-737-8484",
+            icon: "flame.fill"
+        ),
+        FinancialResource(
+            name: "Consumer Financial Protection Bureau",
+            description: "Free government resources for managing debt, understanding benefits, creating emergency funds, and navigating major financial decisions.",
+            website: "https://www.consumerfinance.gov",
+            phone: "1-855-411-2372",
+            icon: "checkmark.seal.fill"
+        ),
+    ]
+
+    // MARK: Self Assessments
+
+    static let selfAssessments: [SelfAssessment] = [
+        SelfAssessment(
+            title: "PHQ-9",
+            subtitle: "Patient Health Questionnaire – Depression",
+            icon: "cloud.drizzle.fill",
+            color: "BlueCalm",
+            description: "The PHQ-9 is a widely used 9-question screening tool for depression severity. Takes about 2 minutes to complete.",
+            questions: [
+                AssessmentQuestion(text: "Little interest or pleasure in doing things?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Feeling down, depressed, or hopeless?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Trouble falling or staying asleep, or sleeping too much?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Feeling tired or having little energy?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Poor appetite or overeating?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Feeling bad about yourself — or that you are a failure or have let yourself or your family down?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Trouble concentrating on things, such as reading the newspaper or watching television?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Moving or speaking so slowly that other people could have noticed? Or being fidgety or restless?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Thoughts that you would be better off dead, or of hurting yourself?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+            ],
+            scoring: ScoringGuide(
+                ranges: [
+                    (label: "Minimal or No Depression", range: 0...4, color: "PositiveGreen",
+                     advice: "Your score suggests minimal depressive symptoms. Continue monitoring your wellbeing and maintain healthy routines including sleep, exercise, and social connection."),
+                    (label: "Mild Depression", range: 5...9, color: "WarningAmber",
+                     advice: "Your score suggests mild depression. Consider talking to a peer support member or a counselor. Lifestyle changes like exercise and consistent sleep can help."),
+                    (label: "Moderate Depression", range: 10...14, color: "WarningAmber",
+                     advice: "Your score suggests moderate depression. It is recommended you speak with a mental health professional. Effective treatment is available."),
+                    (label: "Moderately Severe", range: 15...19, color: "HeavyRed",
+                     advice: "Your score suggests moderately severe depression. Please reach out to a mental health professional or use the crisis resources in this app as soon as possible."),
+                    (label: "Severe Depression", range: 20...27, color: "HeavyRed",
+                     advice: "Your score suggests severe depression. Please seek immediate professional support. Contact Safe Call Now (1-206-459-3020) or a trusted supervisor today."),
+                ],
+                footnote: "This tool is for informational purposes only and is not a clinical diagnosis. If you are in crisis, call 988 (Suicide & Crisis Lifeline) or Safe Call Now at 1-206-459-3020."
+            )
+        ),
+        SelfAssessment(
+            title: "PCL-5",
+            subtitle: "PTSD Checklist – DSM-5",
+            icon: "bolt.shield.fill",
+            color: "HeavyRed",
+            description: "The PCL-5 is a 20-item validated screening tool for PTSD symptoms over the past month. Commonly used in first responder populations.",
+            questions: [
+                AssessmentQuestion(text: "Repeated, disturbing, unwanted memories of a stressful experience?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Repeated, disturbing dreams of a stressful experience?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Suddenly feeling or acting as if the experience were actually happening again (as if you were actually back there reliving it)?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Feeling very upset when something reminded you of the experience?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Having strong physical reactions when reminded (heart pounding, trouble breathing, sweating)?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Avoiding memories, thoughts, or feelings related to the experience?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Avoiding external reminders (people, places, activities, situations)?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Trouble remembering important parts of the stressful experience?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Having strong negative beliefs about yourself, others, or the world?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Blaming yourself or others for the stressful experience or its aftermath?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Having strong negative feelings such as fear, horror, anger, guilt, or shame?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Loss of interest in activities you used to enjoy?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Feeling distant or cut off from other people?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Trouble experiencing positive feelings?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Irritable behavior, angry outbursts, or acting aggressively?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Taking too many risks or doing things that could cause you harm?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Being 'super-alert' or watchful or on guard?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Feeling jumpy or easily startled?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Having difficulty concentrating?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+                AssessmentQuestion(text: "Trouble falling or staying asleep?",
+                    options: ["Not at all (0)", "A little bit (1)", "Moderately (2)", "Quite a bit (3)", "Extremely (4)"]),
+            ],
+            scoring: ScoringGuide(
+                ranges: [
+                    (label: "Below Clinical Threshold", range: 0...31, color: "PositiveGreen",
+                     advice: "Your score is below the clinical threshold for PTSD. Continue monitoring your wellbeing and use the resources in this app to maintain your mental health."),
+                    (label: "Probable PTSD – Moderate", range: 32...49, color: "WarningAmber",
+                     advice: "Your score suggests probable PTSD at a moderate level. Speaking with a trauma-informed therapist is strongly recommended. EMDR and CPT are effective treatments."),
+                    (label: "Probable PTSD – Severe", range: 50...80, color: "HeavyRed",
+                     advice: "Your score indicates significant PTSD symptoms. Please reach out to a mental health professional as soon as possible. Safe Call Now (1-206-459-3020) is available 24/7."),
+                ],
+                footnote: "A score of 33 or higher is often used as a cutpoint for probable PTSD. This is a screening tool, not a diagnosis. Please consult a licensed clinician."
+            )
+        ),
+        SelfAssessment(
+            title: "Maslach Burnout",
+            subtitle: "Occupational Burnout Inventory (Adapted)",
+            icon: "flame.fill",
+            color: "WarningAmber",
+            description: "This adapted burnout inventory measures exhaustion, depersonalization, and sense of accomplishment. Designed for first responders.",
+            questions: [
+                AssessmentQuestion(text: "I feel emotionally drained from my work.",
+                    options: ["Never (0)", "A few times a year (1)", "Monthly (2)", "A few times a week (3)", "Every day (4)"]),
+                AssessmentQuestion(text: "I feel used up at the end of the workday.",
+                    options: ["Never (0)", "A few times a year (1)", "Monthly (2)", "A few times a week (3)", "Every day (4)"]),
+                AssessmentQuestion(text: "I feel fatigued when I get up in the morning and face another day on the job.",
+                    options: ["Never (0)", "A few times a year (1)", "Monthly (2)", "A few times a week (3)", "Every day (4)"]),
+                AssessmentQuestion(text: "I have become more callous toward people since I took this job.",
+                    options: ["Never (0)", "A few times a year (1)", "Monthly (2)", "A few times a week (3)", "Every day (4)"]),
+                AssessmentQuestion(text: "I worry that this job is hardening me emotionally.",
+                    options: ["Never (0)", "A few times a year (1)", "Monthly (2)", "A few times a week (3)", "Every day (4)"]),
+                AssessmentQuestion(text: "I don't really care what happens to some of the people I help.",
+                    options: ["Never (0)", "A few times a year (1)", "Monthly (2)", "A few times a week (3)", "Every day (4)"]),
+                AssessmentQuestion(text: "I feel I'm positively influencing other people's lives through my work.",
+                    options: ["Every day (4)", "A few times a week (3)", "Monthly (2)", "A few times a year (1)", "Never (0)"]),
+                AssessmentQuestion(text: "I feel very energetic at work.",
+                    options: ["Every day (4)", "A few times a week (3)", "Monthly (2)", "A few times a year (1)", "Never (0)"]),
+                AssessmentQuestion(text: "I can easily create a relaxed atmosphere with the people I work with.",
+                    options: ["Every day (4)", "A few times a week (3)", "Monthly (2)", "A few times a year (1)", "Never (0)"]),
+            ],
+            scoring: ScoringGuide(
+                ranges: [
+                    (label: "Low Burnout Risk", range: 0...12, color: "PositiveGreen",
+                     advice: "Your score suggests a low risk of burnout. You appear to be managing occupational stress well. Continue your self-care practices and check in regularly."),
+                    (label: "Moderate Burnout Risk", range: 13...24, color: "WarningAmber",
+                     advice: "Your score suggests moderate burnout. Consider discussing workload, rest, and coping strategies with a peer supporter or counselor. Small changes matter."),
+                    (label: "High Burnout Risk", range: 25...36, color: "HeavyRed",
+                     advice: "Your score indicates high burnout risk. Please speak with a mental health professional or supervisor. Taking time to recover now is critical for long-term health."),
+                ],
+                footnote: "This is an adapted screening tool, not the full validated Maslach Burnout Inventory. Results are private and stored only on your device."
+            )
+        ),
+        SelfAssessment(
+            title: "GAD-7",
+            subtitle: "Generalized Anxiety Disorder Screener",
+            icon: "waveform.path.ecg",
+            color: "AccentTeal",
+            description: "The GAD-7 is a 7-question validated screening tool for generalized anxiety disorder. Takes about 1 minute to complete.",
+            questions: [
+                AssessmentQuestion(text: "Feeling nervous, anxious, or on edge?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Not being able to stop or control worrying?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Worrying too much about different things?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Trouble relaxing?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Being so restless that it's hard to sit still?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Becoming easily annoyed or irritable?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+                AssessmentQuestion(text: "Feeling afraid, as if something awful might happen?",
+                    options: ["Not at all (0)", "Several days (1)", "More than half the days (2)", "Nearly every day (3)"]),
+            ],
+            scoring: ScoringGuide(
+                ranges: [
+                    (label: "Minimal Anxiety", range: 0...4, color: "PositiveGreen",
+                     advice: "Your score suggests minimal anxiety. Keep monitoring your stress levels and use the breathing techniques in this app when you feel pressure building."),
+                    (label: "Mild Anxiety", range: 5...9, color: "WarningAmber",
+                     advice: "Your score suggests mild anxiety. Practicing box breathing, grounding exercises, and regular physical activity can significantly help at this level."),
+                    (label: "Moderate Anxiety", range: 10...14, color: "WarningAmber",
+                     advice: "Your score suggests moderate anxiety. Consider speaking with a counselor or peer supporter. Cognitive behavioral strategies are highly effective."),
+                    (label: "Severe Anxiety", range: 15...21, color: "HeavyRed",
+                     advice: "Your score suggests severe anxiety. Please speak with a mental health professional. If you are in acute distress, contact Safe Call Now at 1-206-459-3020."),
+                ],
+                footnote: "The GAD-7 is a screening tool, not a diagnostic instrument. Results are private and stored only on this device. Consult a clinician for evaluation."
             )
         ),
     ]
