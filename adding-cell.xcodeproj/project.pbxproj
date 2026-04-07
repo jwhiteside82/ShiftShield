@@ -39,6 +39,7 @@
 		CE70642C326891A87690D459 /* ReadinessDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAEE2B03F57FA85AEF5E3759 /* ReadinessDashboardView.swift */; };
 		CEC697B40F9C7C89E1127329 /* AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA9F11AC3930B5F9B1CCB6E /* AppColors.swift */; };
 		D29559FBCF4A3AB65023CDC4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6215759CF796120341F1B8FC /* Assets.xcassets */; };
+		D6B64C296F59CBBB2F9A8071 /* SubstanceResourcesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C425F3FFABF470A575153144 /* SubstanceResourcesView.swift */; };
 		E250CBC059AFA3F12635E7A4 /* RecentCheckInsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 060B7523BBC8F67E16EFC30F /* RecentCheckInsSectionView.swift */; };
 		E3B902EFF483DF28D6421D5D /* WeatherManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40C563F89F0E5EC2F2465C2 /* WeatherManager.swift */; };
 		EBC2650D6D1E9B0255A21C79 /* HeroCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DB54B1AEA3B78D62C56812 /* HeroCardView.swift */; };
@@ -79,6 +80,7 @@
 		B40C563F89F0E5EC2F2465C2 /* WeatherManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherManager.swift; sourceTree = "<group>"; };
 		BA53957BEEA7DEBEFE8CC986 /* ShiftSetupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftSetupSheet.swift; sourceTree = "<group>"; };
 		C240EA8837EF301E9DDD084A /* WeatherCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherCard.swift; sourceTree = "<group>"; };
+		C425F3FFABF470A575153144 /* SubstanceResourcesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubstanceResourcesView.swift; sourceTree = "<group>"; };
 		C52891A3478F31DC291C4013 /* HandoffDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffDashboardView.swift; sourceTree = "<group>"; };
 		CD2FE98A9AA9FBA607B7FF77 /* WeeklyTrendCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyTrendCardView.swift; sourceTree = "<group>"; };
 		DAEE2B03F57FA85AEF5E3759 /* ReadinessDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessDashboardView.swift; sourceTree = "<group>"; };
@@ -97,6 +99,7 @@
 				0C6C2B76FC4ED997767BF31B /* MoodTrackingView.swift */,
 				6EA07C018AE67B91A0BA7561 /* ResourceDetailView.swift */,
 				7D094052E1380566192FA23A /* SelfAssessmentView.swift */,
+				C425F3FFABF470A575153144 /* SubstanceResourcesView.swift */,
 				240CB00793F675ECAE0DDF66 /* Components */,
 			);
 			path = MindShield;
@@ -330,6 +333,7 @@
 				FC4E0D009FBEACE3BF2FA63D /* ShiftSetupSheet.swift in Sources */,
 				80AA165E3653DE623168E05C /* ShiftShieldApp.swift in Sources */,
 				74086DB84AFA12DC80F6CCA6 /* SleepFatigueCardView.swift in Sources */,
+				D6B64C296F59CBBB2F9A8071 /* SubstanceResourcesView.swift in Sources */,
 				559CEFB82C8BE784FFA87A44 /* TrainingDashboardView.swift in Sources */,
 				40A1AFC5344DC18DE4FA0129 /* TrainingPlaceholderView.swift in Sources */,
 				96218DE14B294F7F6ED9125D /* VoiceNoteSheet.swift in Sources */,

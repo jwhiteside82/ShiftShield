@@ -63,6 +63,9 @@ struct QuickResourcesSectionView: View {
         case "PositiveGreen": return AppColors.positiveGreen
         case "WarningAmber":  return AppColors.warningAmber
         case "HeavyRed":      return AppColors.heavyRed
+        case "PurpleVibe":    return Color.purple
+        case "BlueCalm":      return Color.blue
+        case "IndigoVibe":    return Color.indigo
         default:              return AppColors.accent
         }
     }

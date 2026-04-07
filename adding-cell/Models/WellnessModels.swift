@@ -389,6 +389,19 @@ enum SampleData {
                 techniques: []
             )
         ),
+        WellnessResource(
+            icon: "hand.raised.fill",
+            title: "Substance Support",
+            subtitle: "National & first-responder resources for substance use + AUDIT-C survey",
+            color: "IndigoVibe",
+            detail: ResourceDetail(
+                description: "First responders face elevated risk for substance use. Confidential national, first-responder-specific, and local resources plus an optional alcohol risk survey.",
+                phone: nil,
+                website: nil,
+                email: nil,
+                techniques: []
+            )
+        ),
     ]
 
     // MARK: Therapist Directories

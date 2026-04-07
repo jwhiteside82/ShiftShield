@@ -13,6 +13,8 @@ struct ResourceDetailView: View {
             FinancialResourcesView()
         case "Self-Assessments":
             SelfAssessmentsListView()
+        case "Substance Support":
+            SubstanceResourcesView()
         default:
             GenericResourceDetailView(resource: resource)
         }
