@@ -2,12 +2,18 @@ import SwiftUI
 
 struct TrainingDashboardView: View {
     @State private var selectedDrill: TrainingDrill? = nil
+    @State private var showLeadershipPortal = false
+    @State private var showRequestSheet = false
+    @State private var showMyRequests = false
+    @ObservedObject private var store = TrainingStore.shared
 
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     streakHeroCard
+                    quickActionsRow
+                    quarterlyTrainingSection
                     featuredDrillCard
                     categoryGrid
                     recentDrillsList
@@ -20,6 +26,15 @@ struct TrainingDashboardView: View {
             .navigationTitle("Training")
             .sheet(item: $selectedDrill) { drill in
                 DrillDetailSheet(drill: drill)
+            }
+            .sheet(isPresented: $showLeadershipPortal) {
+                LeadershipPortalView()
+            }
+            .sheet(isPresented: $showRequestSheet) {
+                TrainingRequestSheet()
+            }
+            .sheet(isPresented: $showMyRequests) {
+                MyRequestsView()
             }
         }
     }
@@ -59,6 +74,148 @@ struct TrainingDashboardView: View {
             Circle().fill(.white.opacity(0.15)).frame(width: 56, height: 56)
             Text("🔥").font(.system(size: 28))
         }
+    }
+
+    // MARK: - Quick Actions
+
+    private var quickActionsRow: some View {
+        HStack(spacing: 12) {
+            quickActionButton(
+                icon: "paperplane.fill",
+                label: "Request\nTraining",
+                color: AppColors.accent
+            ) { showRequestSheet = true }
+
+            quickActionButton(
+                icon: "tray.full.fill",
+                label: "My\nRequests",
+                color: AppColors.warningAmber
+            ) { showMyRequests = true }
+
+            quickActionButton(
+                icon: "lock.shield.fill",
+                label: "Leadership\nPortal",
+                color: Color.indigo
+            ) { showLeadershipPortal = true }
+        }
+    }
+
+    private func quickActionButton(icon: String, label: String, color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                ZStack {
+                    Circle().fill(color.opacity(0.15)).frame(width: 44, height: 44)
+                    Image(systemName: icon).foregroundStyle(color).font(.title3)
+                }
+                Text(label)
+                    .font(.caption2).fontWeight(.semibold)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(AppColors.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(AppColors.cardBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Quarterly Training
+
+    private var quarterlyTrainingSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Quarterly Training").font(.headline)
+                Spacer()
+                Button("See All") { showLeadershipPortal = true }
+                    .font(.subheadline).foregroundStyle(AppColors.accent)
+            }
+            let pending = store.pendingRequiredModules
+            if pending.isEmpty {
+                allClearBanner
+            } else {
+                ForEach(pending.prefix(3)) { mod in
+                    quarterlyModuleRow(mod)
+                }
+            }
+            progressBar
+        }
+    }
+
+    private var allClearBanner: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark.seal.fill").foregroundStyle(AppColors.positiveGreen).font(.title2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("All caught up!").fontWeight(.semibold)
+                Text("No required training is pending.").font(.caption).foregroundStyle(AppColors.subtleText)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(AppColors.positiveGreen.opacity(0.1))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func quarterlyModuleRow(_ mod: QuarterlyModule) -> some View {
+        HStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(mod.categoryColor.opacity(0.15))
+                Image(systemName: mod.categoryIcon)
+                    .foregroundStyle(mod.categoryColor).font(.title3)
+            }
+            .frame(width: 46, height: 46)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(mod.title).font(.subheadline).fontWeight(.semibold).lineLimit(1)
+                HStack(spacing: 6) {
+                    Label("\(mod.estimatedMinutes) min", systemImage: "clock")
+                        .font(.caption2).foregroundStyle(AppColors.subtleText)
+                    if mod.isOverdue {
+                        Text("OVERDUE")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5).padding(.vertical, 2)
+                            .background(AppColors.heavyRed)
+                            .clipShape(Capsule())
+                    } else {
+                        Text("Due \(mod.dueDate.formatted(date: .abbreviated, time: .omitted))")
+                            .font(.caption2).foregroundStyle(AppColors.subtleText)
+                    }
+                }
+            }
+            Spacer()
+            Image(systemName: mod.fileType.icon).foregroundStyle(mod.fileType.color).font(.subheadline)
+        }
+        .padding(12)
+        .background(AppColors.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var progressBar: some View {
+        let rate = store.completionRate
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Required Completion").font(.caption).foregroundStyle(AppColors.subtleText)
+                Spacer()
+                Text("\(Int(rate * 100))%").font(.caption).fontWeight(.semibold).foregroundStyle(AppColors.accent)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(AppColors.surfaceBackground)
+                        .frame(height: 8)
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(AppColors.accent)
+                        .frame(width: geo.size.width * rate, height: 8)
+                        .animation(.spring(response: 0.5), value: rate)
+                }
+            }
+            .frame(height: 8)
+        }
+        .padding(14)
+        .background(AppColors.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     // MARK: - Featured Drill
