@@ -5,17 +5,21 @@ struct MindShieldHomeView: View {
     @State private var showCheckIn = false
     @State private var showIMSAFE = false
     @State private var showMoodTracking = false
+    @State private var showPostCall = false
 
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     HeroCardView(showCheckIn: $showCheckIn, showIMSAFE: $showIMSAFE)
+                    postCallBannerCard
                     IMSAFERecentBannerView()
                         .environmentObject(state)
                     MoodSummaryCardView(onTap: { showMoodTracking = true })
                         .environmentObject(state)
                     WeeklyTrendCardView()
+                        .environmentObject(state)
+                    PostCallSectionView(showPostCallSheet: $showPostCall)
                         .environmentObject(state)
                     QuickResourcesSectionView()
                     RecentCheckInsSectionView()
@@ -30,6 +34,9 @@ struct MindShieldHomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        Button { showPostCall = true } label: {
+                            Label("Post-Call Check‑In", systemImage: "staroflife.fill")
+                        }
                         Button { showCheckIn = true } label: {
                             Label("Wellness Check‑In", systemImage: "heart.text.square.fill")
                         }
@@ -46,6 +53,9 @@ struct MindShieldHomeView: View {
                     }
                 }
             }
+            .sheet(isPresented: $showPostCall) {
+                PostCallCheckInSheet(isPresented: $showPostCall).environmentObject(state)
+            }
             .sheet(isPresented: $showCheckIn) {
                 CheckInSheetView(isPresented: $showCheckIn).environmentObject(state)
             }
@@ -56,6 +66,46 @@ struct MindShieldHomeView: View {
                 MoodTrackingView().environmentObject(state)
             }
         }
+    }
+
+    // MARK: - Adjusted Readiness Banner
+
+    private var postCallBannerCard: some View {
+        let score = state.adjustedReadinessScore
+        let penalty = state.shiftReadinessPenalty
+        let color: Color = score >= 70 ? AppColors.positiveGreen : score >= 50 ? AppColors.warningAmber : AppColors.heavyRed
+        let label: String = score >= 80 ? "Peak Ready" : score >= 60 ? "Good to Go" : score >= 40 ? "Monitor" : "At Risk"
+
+        return Button { showPostCall = true } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle().fill(color.opacity(0.15)).frame(width: 44, height: 44)
+                    Image(systemName: "gauge.with.needle")
+                        .font(.title3).foregroundStyle(color)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Shift Readiness Score")
+                        .font(.caption).foregroundStyle(AppColors.subtleText)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("\(score)")
+                            .font(.title3).fontWeight(.bold).foregroundStyle(color)
+                        Text("/ 100 · \(label)")
+                            .font(.caption).foregroundStyle(AppColors.subtleText)
+                    }
+                    if penalty > 0 {
+                        Text("−\(penalty) pts from \(state.postCallCheckIns.filter { Calendar.current.isDateInToday($0.date) }.count) call(s) today")
+                            .font(.caption2).foregroundStyle(AppColors.subtleText)
+                    }
+                }
+                Spacer()
+                Image(systemName: "plus.circle")
+                    .font(.body).foregroundStyle(AppColors.accent)
+            }
+            .padding(14)
+            .background(AppColors.cardBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 }
 

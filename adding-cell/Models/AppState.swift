@@ -18,17 +18,22 @@ class AppState: ObservableObject {
     @Published var moodEntries: [MoodEntry] = [] {
         didSet { saveMood() }
     }
+    @Published var postCallCheckIns: [PostCallCheckIn] = [] {
+        didSet { savePostCall() }
+    }
 
-    private let checkInsKey = "wellness_checkins"
-    private let readinessKey = "readiness_entries"
-    private let imsafeKey = "imsafe_entries"
-    private let moodKey = "mood_entries"
+    private let checkInsKey      = "wellness_checkins"
+    private let readinessKey     = "readiness_entries"
+    private let imsafeKey        = "imsafe_entries"
+    private let moodKey          = "mood_entries"
+    private let postCallKey      = "post_call_checkins"
 
     init() {
         loadCheckIns()
         loadReadiness()
         loadIMSAFE()
         loadMood()
+        loadPostCall()
     }
 
     // MARK: Check-Ins
@@ -118,9 +123,46 @@ class AppState: ObservableObject {
         moodEntries = decoded
     }
 
+    // MARK: Post-Call Check-Ins
+
+    func addPostCallCheckIn(_ entry: PostCallCheckIn) {
+        postCallCheckIns.insert(entry, at: 0)
+    }
+
+    private func savePostCall() {
+        if let data = try? JSONEncoder().encode(postCallCheckIns) {
+            UserDefaults.standard.set(data, forKey: postCallKey)
+        }
+    }
+
+    private func loadPostCall() {
+        guard let data = UserDefaults.standard.data(forKey: postCallKey),
+              let decoded = try? JSONDecoder().decode([PostCallCheckIn].self, from: data) else {
+            postCallCheckIns = SampleData.postCallCheckIns
+            return
+        }
+        postCallCheckIns = decoded
+    }
+
     // MARK: Computed
 
     var latestReadiness: ReadinessEntry? { readinessEntries.first }
+
+    /// Total readiness penalty from today's post-call check-ins (capped at 35)
+    var shiftReadinessPenalty: Int {
+        let calendar = Calendar.current
+        let todayCheckIns = postCallCheckIns.filter {
+            calendar.isDateInToday($0.date)
+        }
+        let total = todayCheckIns.reduce(0) { $0 + $1.readinessPenalty }
+        return min(35, total)
+    }
+
+    /// Baseline readiness score adjusted by today's call load
+    var adjustedReadinessScore: Int {
+        let base = latestReadiness?.readinessScore ?? 70
+        return max(0, base - shiftReadinessPenalty)
+    }
 
     var weeklyWellnessTrend: [TrendPoint] {
         let calendar = Calendar.current
