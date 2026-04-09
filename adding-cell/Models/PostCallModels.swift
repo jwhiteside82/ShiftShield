@@ -88,6 +88,87 @@ struct PostCallCheckIn: Identifiable, Codable {
     }
 }
 
+// MARK: - Meal Log
+
+enum MealType: String, CaseIterable, Codable, Identifiable {
+    case breakfast  = "Breakfast"
+    case lunch      = "Lunch"
+    case dinner     = "Dinner"
+    case snack      = "Snack"
+
+    var id: String { rawValue }
+    var icon: String {
+        switch self {
+        case .breakfast: return "sunrise.fill"
+        case .lunch:     return "sun.max.fill"
+        case .dinner:    return "moon.stars.fill"
+        case .snack:     return "carrot.fill"
+        }
+    }
+}
+
+enum MealStatus: String, CaseIterable, Codable, Identifiable {
+    case eaten       = "Ate"
+    case skipped     = "Skipped – No Time"
+    case partialOnly = "Partial – Interrupted"
+    case delayed     = "Significantly Delayed"
+
+    var id: String { rawValue }
+
+    var icon: String {
+        switch self {
+        case .eaten:       return "checkmark.circle.fill"
+        case .skipped:     return "xmark.circle.fill"
+        case .partialOnly: return "minus.circle.fill"
+        case .delayed:     return "clock.badge.exclamationmark.fill"
+        }
+    }
+
+    var color: String {
+        switch self {
+        case .eaten:       return "PositiveGreen"
+        case .skipped:     return "HeavyRed"
+        case .partialOnly: return "WarningAmber"
+        case .delayed:     return "WarningAmber"
+        }
+    }
+
+    /// Readiness penalty for this meal status (0–8 pts)
+    var readinessPenalty: Int {
+        switch self {
+        case .eaten:       return 0
+        case .partialOnly: return 2
+        case .delayed:     return 4
+        case .skipped:     return 7
+        }
+    }
+
+    var isMissed: Bool { self != .eaten }
+}
+
+struct MealLog: Identifiable, Codable {
+    let id: UUID
+    let date: Date
+    let mealType: MealType
+    let status: MealStatus
+    let hoursSinceLastMeal: Int?   // nil if unknown
+    let note: String?
+
+    init(id: UUID = UUID(), date: Date = .now,
+         mealType: MealType, status: MealStatus,
+         hoursSinceLastMeal: Int? = nil,
+         note: String? = nil) {
+        self.id = id
+        self.date = date
+        self.mealType = mealType
+        self.status = status
+        self.hoursSinceLastMeal = hoursSinceLastMeal
+        self.note = note
+    }
+
+    var readinessPenalty: Int { status.readinessPenalty }
+}
+
 // MARK: - Sample Data
 
 extension SampleData {

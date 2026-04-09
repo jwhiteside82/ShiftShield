@@ -21,12 +21,16 @@ class AppState: ObservableObject {
     @Published var postCallCheckIns: [PostCallCheckIn] = [] {
         didSet { savePostCall() }
     }
+    @Published var mealLogs: [MealLog] = [] {
+        didSet { saveMealLogs() }
+    }
 
     private let checkInsKey      = "wellness_checkins"
     private let readinessKey     = "readiness_entries"
     private let imsafeKey        = "imsafe_entries"
     private let moodKey          = "mood_entries"
     private let postCallKey      = "post_call_checkins"
+    private let mealLogsKey      = "meal_logs"
 
     init() {
         loadCheckIns()
@@ -34,6 +38,7 @@ class AppState: ObservableObject {
         loadIMSAFE()
         loadMood()
         loadPostCall()
+        loadMealLogs()
     }
 
     // MARK: Check-Ins
@@ -144,6 +149,27 @@ class AppState: ObservableObject {
         postCallCheckIns = decoded
     }
 
+    // MARK: Meal Logs
+
+    func addMealLog(_ entry: MealLog) {
+        mealLogs.insert(entry, at: 0)
+    }
+
+    private func saveMealLogs() {
+        if let data = try? JSONEncoder().encode(mealLogs) {
+            UserDefaults.standard.set(data, forKey: mealLogsKey)
+        }
+    }
+
+    private func loadMealLogs() {
+        guard let data = UserDefaults.standard.data(forKey: mealLogsKey),
+              let decoded = try? JSONDecoder().decode([MealLog].self, from: data) else {
+            mealLogs = []
+            return
+        }
+        mealLogs = decoded
+    }
+
     // MARK: Computed
 
     var latestReadiness: ReadinessEntry? { readinessEntries.first }
@@ -151,17 +177,21 @@ class AppState: ObservableObject {
     /// Total readiness penalty from today's post-call check-ins (capped at 35)
     var shiftReadinessPenalty: Int {
         let calendar = Calendar.current
-        let todayCheckIns = postCallCheckIns.filter {
-            calendar.isDateInToday($0.date)
-        }
-        let total = todayCheckIns.reduce(0) { $0 + $1.readinessPenalty }
-        return min(35, total)
+        let todayCheckIns = postCallCheckIns.filter { calendar.isDateInToday($0.date) }
+        let callTotal = todayCheckIns.reduce(0) { $0 + $1.readinessPenalty }
+        let mealTotal = mealLogs.filter { calendar.isDateInToday($0.date) }
+            .reduce(0) { $0 + $1.readinessPenalty }
+        return min(40, callTotal + mealTotal)
     }
 
-    /// Baseline readiness score adjusted by today's call load
+    /// Baseline readiness score adjusted by today's call + nutrition load
     var adjustedReadinessScore: Int {
         let base = latestReadiness?.readinessScore ?? 70
         return max(0, base - shiftReadinessPenalty)
+    }
+
+    var todayMissedMealCount: Int {
+        mealLogs.filter { Calendar.current.isDateInToday($0.date) && $0.status.isMissed }.count
     }
 
     var weeklyWellnessTrend: [TrendPoint] {

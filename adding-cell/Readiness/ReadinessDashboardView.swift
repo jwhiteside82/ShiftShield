@@ -4,6 +4,7 @@ struct ReadinessDashboardView: View {
     @EnvironmentObject private var state: AppState
     @State private var showLogSheet = false
     @State private var showPostCall = false
+    @State private var showMealLog = false
 
     var body: some View {
         NavigationStack {
@@ -32,6 +33,9 @@ struct ReadinessDashboardView: View {
                         Button { showPostCall = true } label: {
                             Label("Post-Call Check‑In", systemImage: "staroflife.fill")
                         }
+                        Button { showMealLog = true } label: {
+                            Label("Log Meal / Missed Meal", systemImage: "fork.knife")
+                        }
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.title3)
@@ -44,6 +48,9 @@ struct ReadinessDashboardView: View {
             }
             .sheet(isPresented: $showPostCall) {
                 PostCallCheckInSheet(isPresented: $showPostCall).environmentObject(state)
+            }
+            .sheet(isPresented: $showMealLog) {
+                MealLogSheet(isPresented: $showMealLog).environmentObject(state)
             }
         }
     }

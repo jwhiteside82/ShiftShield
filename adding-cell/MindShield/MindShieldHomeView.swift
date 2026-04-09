@@ -6,6 +6,7 @@ struct MindShieldHomeView: View {
     @State private var showIMSAFE = false
     @State private var showMoodTracking = false
     @State private var showPostCall = false
+    @State private var showMealLog = false
 
     var body: some View {
         NavigationStack {
@@ -20,6 +21,8 @@ struct MindShieldHomeView: View {
                     WeeklyTrendCardView()
                         .environmentObject(state)
                     PostCallSectionView(showPostCallSheet: $showPostCall)
+                        .environmentObject(state)
+                    NutritionSectionView(showMealLog: $showMealLog)
                         .environmentObject(state)
                     QuickResourcesSectionView()
                     RecentCheckInsSectionView()
@@ -36,6 +39,9 @@ struct MindShieldHomeView: View {
                     Menu {
                         Button { showPostCall = true } label: {
                             Label("Post-Call Check‑In", systemImage: "staroflife.fill")
+                        }
+                        Button { showMealLog = true } label: {
+                            Label("Log Meal / Missed Meal", systemImage: "fork.knife")
                         }
                         Button { showCheckIn = true } label: {
                             Label("Wellness Check‑In", systemImage: "heart.text.square.fill")
@@ -55,6 +61,9 @@ struct MindShieldHomeView: View {
             }
             .sheet(isPresented: $showPostCall) {
                 PostCallCheckInSheet(isPresented: $showPostCall).environmentObject(state)
+            }
+            .sheet(isPresented: $showMealLog) {
+                MealLogSheet(isPresented: $showMealLog).environmentObject(state)
             }
             .sheet(isPresented: $showCheckIn) {
                 CheckInSheetView(isPresented: $showCheckIn).environmentObject(state)
@@ -93,7 +102,11 @@ struct MindShieldHomeView: View {
                             .font(.caption).foregroundStyle(AppColors.subtleText)
                     }
                     if penalty > 0 {
-                        Text("−\(penalty) pts from \(state.postCallCheckIns.filter { Calendar.current.isDateInToday($0.date) }.count) call(s) today")
+                        let callCount = state.postCallCheckIns.filter { Calendar.current.isDateInToday($0.date) }.count
+                        let mealMissed = state.todayMissedMealCount
+                        let parts = [callCount > 0 ? "\(callCount) call(s)" : nil,
+                                     mealMissed > 0 ? "\(mealMissed) missed meal(s)" : nil].compactMap { $0 }
+                        Text("−\(penalty) pts · \(parts.joined(separator: " + "))")
                             .font(.caption2).foregroundStyle(AppColors.subtleText)
                     }
                 }
