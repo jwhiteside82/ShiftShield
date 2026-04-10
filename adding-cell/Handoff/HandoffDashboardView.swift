@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HandoffDashboardView: View {
     @StateObject private var config = ShiftConfig.shared
+    @EnvironmentObject private var appState: AppState
     @State private var showNewHandoff = false
     @State private var showVoiceNote = false
     @State private var showShiftSetup = false
@@ -16,6 +17,7 @@ struct HandoffDashboardView: View {
                     shiftBanner
                     WeatherCard()
                     leadershipNotesCard
+                    watchHandoffBanner
                     crewStatusCard
                     handoffList
                     Spacer(minLength: 40)
@@ -81,6 +83,52 @@ struct HandoffDashboardView: View {
                         .foregroundStyle(AppColors.accent)
                 }
             }
+        }
+    }
+
+    // MARK: - Watch Handoff Banner
+
+    @ViewBuilder
+    private var watchHandoffBanner: some View {
+        let watchEntries = appState.watchHandoffEntries.filter {
+            Calendar.current.isDateInToday($0.date)
+        }
+        if !watchEntries.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 6) {
+                    Image(systemName: "applewatch")
+                        .font(.caption).foregroundStyle(AppColors.accent)
+                    Text("From Apple Watch (\(watchEntries.count))")
+                        .font(.subheadline).fontWeight(.semibold)
+                    Spacer()
+                }
+                ForEach(watchEntries) { entry in
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "mic.fill")
+                            .font(.caption2)
+                            .foregroundStyle(AppColors.accent)
+                            .padding(.top, 2)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(entry.shortPreview + (entry.transcription.count > 80 ? "…" : ""))
+                                .font(.caption)
+                                .foregroundStyle(.primary)
+                            HStack(spacing: 6) {
+                                Text(entry.priorityLabel)
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(entry.priorityRaw == "Urgent" ? AppColors.heavyRed : entry.priorityRaw == "High" ? AppColors.warningAmber : AppColors.accent)
+                                Text(entry.date.formatted(date: .omitted, time: .shortened))
+                                    .font(.system(size: 10)).foregroundStyle(AppColors.subtleText)
+                            }
+                        }
+                    }
+                    .padding(10)
+                    .background(AppColors.surfaceBackground)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+            }
+            .padding(14)
+            .background(AppColors.cardBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
     }
 

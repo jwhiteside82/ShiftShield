@@ -24,13 +24,17 @@ class AppState: ObservableObject {
     @Published var mealLogs: [MealLog] = [] {
         didSet { saveMealLogs() }
     }
+    @Published var watchHandoffEntries: [WatchHandoffEntry] = [] {
+        didSet { saveWatchHandoffs() }
+    }
 
-    private let checkInsKey      = "wellness_checkins"
-    private let readinessKey     = "readiness_entries"
-    private let imsafeKey        = "imsafe_entries"
-    private let moodKey          = "mood_entries"
-    private let postCallKey      = "post_call_checkins"
-    private let mealLogsKey      = "meal_logs"
+    private let checkInsKey       = "wellness_checkins"
+    private let readinessKey      = "readiness_entries"
+    private let imsafeKey         = "imsafe_entries"
+    private let moodKey           = "mood_entries"
+    private let postCallKey       = "post_call_checkins"
+    private let mealLogsKey       = "meal_logs"
+    private let watchHandoffsKey  = "watch_handoff_entries"
 
     init() {
         loadCheckIns()
@@ -39,6 +43,7 @@ class AppState: ObservableObject {
         loadMood()
         loadPostCall()
         loadMealLogs()
+        loadWatchHandoffs()
     }
 
     // MARK: Check-Ins
@@ -168,6 +173,27 @@ class AppState: ObservableObject {
             return
         }
         mealLogs = decoded
+    }
+
+    // MARK: Watch Handoff Entries (from Apple Watch voice notes)
+
+    func addHandoffEntry(_ entry: WatchHandoffEntry) {
+        watchHandoffEntries.insert(entry, at: 0)
+    }
+
+    private func saveWatchHandoffs() {
+        if let data = try? JSONEncoder().encode(watchHandoffEntries) {
+            UserDefaults.standard.set(data, forKey: watchHandoffsKey)
+        }
+    }
+
+    private func loadWatchHandoffs() {
+        guard let data = UserDefaults.standard.data(forKey: watchHandoffsKey),
+              let decoded = try? JSONDecoder().decode([WatchHandoffEntry].self, from: data) else {
+            watchHandoffEntries = []
+            return
+        }
+        watchHandoffEntries = decoded
     }
 
     // MARK: Computed

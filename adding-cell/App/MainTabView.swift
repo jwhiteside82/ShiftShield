@@ -1,18 +1,16 @@
 import SwiftUI
 
 struct MainTabView: View {
-    @StateObject private var appState = AppState.shared
+    @EnvironmentObject private var appState: AppState
     @State private var selectedTab = 0
 
     var body: some View {
         TabView(selection: $selectedTab) {
             ReadinessDashboardView()
-                .environmentObject(appState)
                 .tabItem { Label("Readiness", systemImage: "heart.circle.fill") }
                 .tag(0)
 
             MindShieldHomeView()
-                .environmentObject(appState)
                 .tabItem { Label("MindShield", systemImage: "leaf.fill") }
                 .tag(1)
 

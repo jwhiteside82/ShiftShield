@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct ShiftShieldApp: App {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @StateObject private var appState = AppState.shared
     @State private var showSplash = true
 
     var body: some Scene {
@@ -20,6 +21,7 @@ struct ShiftShieldApp: App {
                         .transition(.opacity)
                 }
             }
+            .environmentObject(appState)
             .animation(.easeInOut(duration: 0.5), value: showSplash)
             .animation(.easeInOut(duration: 0.4), value: hasCompletedOnboarding)
             .onAppear {
@@ -30,6 +32,8 @@ struct ShiftShieldApp: App {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                     NotificationManager.shared.scheduleShiftChangeReminder()
                 }
+                // Wire Watch connectivity
+                PhoneConnectivityManager.shared.attach(appState: appState)
             }
         }
     }

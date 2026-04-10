@@ -27,9 +27,13 @@ targets:
       path: adding-cell/adding-cell.entitlements
       properties:
         com.apple.developer.weatherkit: true
-        com.apple.security.application-groups: []
+        com.apple.security.application-groups:
+          - group.com.example.addingcell
     capabilities:
       WeatherKit: {}
+    dependencies:
+      - target: ShiftShieldWatch
+        embed: true
     info:
       path: adding-cell/Info.plist
       properties:
@@ -64,11 +68,57 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
 
+  ShiftShieldWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: '10.0'
+    sources:
+      - path: ShiftShieldWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.addingcell.watchkitapp
+        PRODUCT_NAME: ShiftShield Watch
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: '4'
+        SWIFT_VERSION: 5.0
+        MARKETING_VERSION: 1.0
+        CURRENT_PROJECT_VERSION: 1
+    entitlements:
+      path: ShiftShieldWatch/ShiftShieldWatch.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.addingcell
+    info:
+      path: ShiftShieldWatch/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: $(DEVELOPMENT_LANGUAGE)
+        CFBundleDisplayName: ShiftShield
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleInfoDictionaryVersion: 6.0
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundlePackageType: $(PRODUCT_BUNDLE_PACKAGE_TYPE)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: "ShiftShield Watch needs microphone access to record voice handoff notes."
+        NSSpeechRecognitionUsageDescription: "ShiftShield Watch uses speech recognition to transcribe voice handoff notes."
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.example.addingcell
+
 schemes:
   adding-cell:
     build:
       targets:
         adding-cell: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  ShiftShieldWatch:
+    build:
+      targets:
+        ShiftShieldWatch: all
     run:
       config: Debug
     archive:
