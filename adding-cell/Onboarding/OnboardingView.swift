@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - Data
+// MARK: - Onboarding Page Model
 
 private struct OnboardingPage {
     let icon: String
@@ -51,50 +51,124 @@ private let pages: [OnboardingPage] = [
     )
 ]
 
-// MARK: - Main View
+// MARK: - Agency Type Model
+
+struct AgencyOption: Identifiable {
+    let id = UUID()
+    let icon: String
+    let title: String
+    let subtitle: String
+    let accentColor: Color
+    let roles: [String]
+}
+
+let agencyOptions: [AgencyOption] = [
+    AgencyOption(
+        icon: "cross.case.fill",
+        title: "EMS",
+        subtitle: "Emergency Medical Services",
+        accentColor: Color(red: 0.18, green: 0.83, blue: 0.75),
+        roles: ["EMT / AEMT / Paramedic", "Leadership", "Administration", "Peer Support"]
+    ),
+    AgencyOption(
+        icon: "flame.fill",
+        title: "Fire",
+        subtitle: "Fire Department",
+        accentColor: Color(red: 1.00, green: 0.45, blue: 0.20),
+        roles: ["Fire Fighter", "Leadership", "Administration", "Peer Support"]
+    ),
+    AgencyOption(
+        icon: "staroflife.fill",
+        title: "Fire / EMS",
+        subtitle: "Combined Fire & EMS Agency",
+        accentColor: Color(red: 0.95, green: 0.65, blue: 0.15),
+        roles: ["EMT / AEMT / Paramedic", "Fire Fighter", "Leadership", "Administration", "Peer Support"]
+    ),
+    AgencyOption(
+        icon: "shield.fill",
+        title: "Law Enforcement",
+        subtitle: "Police / Sheriff / Patrol",
+        accentColor: Color(red: 0.40, green: 0.55, blue: 1.00),
+        roles: ["Police Officer", "Leadership", "Administration", "Peer Support"]
+    ),
+    AgencyOption(
+        icon: "antenna.radiowaves.left.and.right",
+        title: "Dispatch",
+        subtitle: "Communications / 911 Center",
+        accentColor: Color(red: 0.55, green: 0.40, blue: 1.00),
+        roles: ["Communications Officer", "Leadership", "Administration", "Peer Support"]
+    ),
+    AgencyOption(
+        icon: "lock.fill",
+        title: "Corrections",
+        subtitle: "Correctional Facilities",
+        accentColor: Color(red: 0.65, green: 0.60, blue: 0.50),
+        roles: ["Corrections Officer", "Leadership", "Administration", "Peer Support"]
+    )
+]
+
+// MARK: - Main Onboarding View
 
 struct OnboardingView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @AppStorage("onboardingRole") private var onboardingRole = ""
+    @AppStorage("onboardingAgencyType") private var onboardingAgencyType = ""
+
     @State private var currentPage = 0
-    @State private var showRoleSelection = false
-    @State private var dragOffset: CGFloat = 0
+    @State private var step: OnboardingStep = .carousel
+    @State private var selectedAgency: AgencyOption? = nil
+
+    enum OnboardingStep { case carousel, agencyPick, rolePick }
 
     var body: some View {
         ZStack {
-            if showRoleSelection {
-                RoleSelectionView(onComplete: { role in
-                    onboardingRole = role
-                    withAnimation(.spring(response: 0.5)) {
-                        hasCompletedOnboarding = true
-                    }
+            switch step {
+            case .carousel:
+                CarouselView(currentPage: $currentPage, onFinish: {
+                    withAnimation(.spring(response: 0.45)) { step = .agencyPick }
                 })
-                .transition(.asymmetric(
-                    insertion: .move(edge: .trailing).combined(with: .opacity),
-                    removal: .move(edge: .leading).combined(with: .opacity)
-                ))
-            } else {
-                pageCarousel
-                    .transition(.asymmetric(
-                        insertion: .move(edge: .leading).combined(with: .opacity),
-                        removal: .move(edge: .trailing).combined(with: .opacity)
-                    ))
+                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                        removal: .move(edge: .leading).combined(with: .opacity)))
+            case .agencyPick:
+                AgencyPickView(onSelect: { agency in
+                    selectedAgency = agency
+                    withAnimation(.spring(response: 0.45)) { step = .rolePick }
+                })
+                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                        removal: .move(edge: .leading).combined(with: .opacity)))
+            case .rolePick:
+                if let agency = selectedAgency {
+                    RolePickView(agency: agency, onBack: {
+                        withAnimation(.spring(response: 0.45)) { step = .agencyPick }
+                    }, onComplete: { role in
+                        onboardingAgencyType = agency.title
+                        onboardingRole = role
+                        AppState.shared.agencyType = agency.title
+                        AppState.shared.specificRole = role
+                        withAnimation(.spring(response: 0.5)) { hasCompletedOnboarding = true }
+                    })
+                    .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                            removal: .move(edge: .leading).combined(with: .opacity)))
+                }
             }
         }
-        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: showRoleSelection)
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: step)
     }
+}
 
-    // MARK: Carousel
+// MARK: - Carousel View
 
-    private var pageCarousel: some View {
+private struct CarouselView: View {
+    @Binding var currentPage: Int
+    let onFinish: () -> Void
+
+    var body: some View {
         let page = pages[currentPage]
-        return ZStack(alignment: .bottom) {
-            // Animated gradient background
+        ZStack(alignment: .bottom) {
             LinearGradient(colors: page.gradientColors, startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()
                 .animation(.easeInOut(duration: 0.55), value: currentPage)
 
-            // Floating orb glow
             Circle()
                 .fill(page.accentColor.opacity(0.18))
                 .frame(width: 340, height: 340)
@@ -106,73 +180,54 @@ struct OnboardingView: View {
                 Spacer()
                 heroSection(page: page)
                 Spacer()
-                dotsRow
-                    .padding(.bottom, 24)
+                dotsRow.padding(.bottom, 24)
                 bottomButton(page: page)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 40)
             }
         }
-        .gesture(
-            DragGesture()
-                .onEnded { val in
-                    if val.translation.width < -50 && currentPage < pages.count - 1 {
-                        withAnimation(.spring(response: 0.4)) { currentPage += 1 }
-                    } else if val.translation.width > 50 && currentPage > 0 {
-                        withAnimation(.spring(response: 0.4)) { currentPage -= 1 }
-                    }
-                }
-        )
+        .gesture(DragGesture().onEnded { val in
+            if val.translation.width < -50 && currentPage < pages.count - 1 {
+                withAnimation(.spring(response: 0.4)) { currentPage += 1 }
+            } else if val.translation.width > 50 && currentPage > 0 {
+                withAnimation(.spring(response: 0.4)) { currentPage -= 1 }
+            }
+        })
     }
-
-    // MARK: Hero Section
 
     private func heroSection(page: OnboardingPage) -> some View {
         VStack(spacing: 28) {
-            // Badge pill
             Text(page.badge)
                 .font(.system(size: 11, weight: .bold, design: .rounded))
                 .tracking(2.5)
                 .foregroundStyle(page.accentColor)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 14).padding(.vertical, 6)
                 .background(page.accentColor.opacity(0.15), in: Capsule())
                 .overlay(Capsule().stroke(page.accentColor.opacity(0.35), lineWidth: 1))
-
-            // Icon with glow ring
             ZStack {
-                Circle()
-                    .fill(page.accentColor.opacity(0.12))
-                    .frame(width: 130, height: 130)
-                Circle()
-                    .stroke(page.accentColor.opacity(0.30), lineWidth: 1.5)
-                    .frame(width: 130, height: 130)
+                Circle().fill(page.accentColor.opacity(0.12)).frame(width: 130, height: 130)
+                Circle().stroke(page.accentColor.opacity(0.30), lineWidth: 1.5).frame(width: 130, height: 130)
                 Image(systemName: page.icon)
                     .font(.system(size: 52, weight: .medium))
                     .foregroundStyle(page.accentColor)
                     .symbolEffect(.pulse, options: .repeating)
             }
-
-            // Text block
             VStack(spacing: 10) {
                 Text(page.title)
                     .font(.system(size: 36, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Text(page.subtitle)
-                    .font(.system(size: 16, weight: .regular))
+                    .font(.system(size: 16))
                     .foregroundStyle(.white.opacity(0.72))
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
                     .padding(.horizontal, 32)
             }
-
-            // Bullet points
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(page.bullets, id: \.self) { bullet in
                     HStack(spacing: 10) {
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(page.accentColor)
-                            .font(.system(size: 16))
+                            .foregroundStyle(page.accentColor).font(.system(size: 16))
                         Text(bullet)
                             .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(.white.opacity(0.85))
@@ -182,15 +237,11 @@ struct OnboardingView: View {
             .padding(.horizontal, 40)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .id(currentPage) // Force re-render for transition feel
-        .transition(.asymmetric(
-            insertion: .move(edge: .trailing).combined(with: .opacity),
-            removal: .move(edge: .leading).combined(with: .opacity)
-        ))
+        .id(currentPage)
+        .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                removal: .move(edge: .leading).combined(with: .opacity)))
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: currentPage)
     }
-
-    // MARK: Dots
 
     private var dotsRow: some View {
         HStack(spacing: 8) {
@@ -203,94 +254,234 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: Button
-
     private func bottomButton(page: OnboardingPage) -> some View {
         let isLast = currentPage == pages.count - 1
         return Button {
-            if isLast {
-                withAnimation { showRoleSelection = true }
-            } else {
-                withAnimation(.spring(response: 0.4)) { currentPage += 1 }
-            }
+            if isLast { onFinish() }
+            else { withAnimation(.spring(response: 0.4)) { currentPage += 1 } }
         } label: {
             HStack(spacing: 8) {
-                Text(isLast ? "Choose Your Role" : "Continue")
+                Text(isLast ? "Choose Your Agency" : "Continue")
                     .font(.system(size: 17, weight: .semibold))
-                Image(systemName: isLast ? "person.badge.shield.checkmark.fill" : "arrow.right")
+                Image(systemName: isLast ? "building.2.fill" : "arrow.right")
                     .font(.system(size: 16, weight: .semibold))
             }
             .foregroundStyle(isLast ? Color(red: 0.04, green: 0.09, blue: 0.16) : .white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 17)
             .background(isLast ? page.accentColor : page.accentColor.opacity(0.22))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(page.accentColor.opacity(isLast ? 0 : 0.55), lineWidth: 1.5)
-            )
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(page.accentColor.opacity(isLast ? 0 : 0.55), lineWidth: 1.5))
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .animation(.spring(response: 0.35), value: currentPage)
     }
 }
 
-// MARK: - Role Selection
+// MARK: - Agency Pick View
 
-private struct RoleSelectionView: View {
-    let onComplete: (String) -> Void
-    @State private var selectedRole: String = ""
-
-    private let roles: [(icon: String, title: String, subtitle: String)] = [
-        ("cross.case.fill", "EMT / Paramedic", "Daily readiness, training & wellness"),
-        ("star.fill", "Captain / Lieutenant", "Crew oversight & anonymous trends"),
-        ("building.columns.fill", "Chief / Admin", "Agency-wide analytics & deployment"),
-        ("person.2.fill", "Peer Support", "Crew support & resource routing")
-    ]
+private struct AgencyPickView: View {
+    let onSelect: (AgencyOption) -> Void
+    @State private var selected: AgencyOption? = nil
+    private let teal = Color(red: 0.18, green: 0.83, blue: 0.75)
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color(red: 0.04, green: 0.09, blue: 0.16), Color(red: 0.05, green: 0.18, blue: 0.25)],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            )
+            LinearGradient(colors: [Color(red: 0.04, green: 0.09, blue: 0.16),
+                                    Color(red: 0.05, green: 0.18, blue: 0.25)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
             .ignoresSafeArea()
 
-            Circle()
-                .fill(Color(red: 0.18, green: 0.83, blue: 0.75).opacity(0.12))
-                .frame(width: 300, height: 300)
-                .blur(radius: 50)
+            Circle().fill(teal.opacity(0.10))
+                .frame(width: 300, height: 300).blur(radius: 50)
                 .offset(x: -80, y: -200)
 
             VStack(spacing: 0) {
-                VStack(spacing: 10) {
-                    Text("YOUR ROLE")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .tracking(2.5)
-                        .foregroundStyle(Color(red: 0.18, green: 0.83, blue: 0.75))
-                        .padding(.top, 64)
-                    Text("I am a...")
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                    Text("This helps us personalize your\nShiftShield experience.")
-                        .font(.system(size: 15))
-                        .foregroundStyle(.white.opacity(0.60))
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.bottom, 36)
+                headerBlock
+                    .padding(.top, 56)
+                    .padding(.bottom, 28)
 
-                VStack(spacing: 12) {
-                    ForEach(roles, id: \.title) { role in
-                        RoleCard(role: role, isSelected: selectedRole == role.title) {
-                            withAnimation(.spring(response: 0.3)) { selectedRole = role.title }
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 10) {
+                        ForEach(agencyOptions) { agency in
+                            AgencyCard(agency: agency, isSelected: selected?.id == agency.id) {
+                                withAnimation(.spring(response: 0.3)) { selected = agency }
+                            }
                         }
                     }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 24)
 
+                continueButton
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 44)
+            }
+        }
+    }
+
+    private var headerBlock: some View {
+        VStack(spacing: 8) {
+            Text("YOUR AGENCY")
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .tracking(2.5).foregroundStyle(teal)
+            Text("I work for...")
+                .font(.system(size: 32, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+            Text("Select your agency type to personalise\nShiftShield for your discipline.")
+                .font(.system(size: 15))
+                .foregroundStyle(.white.opacity(0.60))
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    private var continueButton: some View {
+        Button {
+            if let agency = selected { onSelect(agency) }
+        } label: {
+            HStack(spacing: 8) {
+                Text("Continue")
+                    .font(.system(size: 17, weight: .semibold))
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 15, weight: .bold))
+            }
+            .foregroundStyle(Color(red: 0.04, green: 0.09, blue: 0.16))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 17)
+            .background(teal)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .opacity(selected == nil ? 0.4 : 1.0)
+        .animation(.spring(response: 0.3), value: selected?.id)
+        .disabled(selected == nil)
+    }
+}
+
+private struct AgencyCard: View {
+    let agency: AgencyOption
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(agency.accentColor.opacity(isSelected ? 0.30 : 0.12))
+                        .frame(width: 46, height: 46)
+                    Image(systemName: agency.icon)
+                        .font(.system(size: 19, weight: .medium))
+                        .foregroundStyle(agency.accentColor)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(agency.title)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.white)
+                    Text(agency.subtitle)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.white.opacity(0.55))
+                }
                 Spacer()
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20))
+                    .foregroundStyle(isSelected ? agency.accentColor : .white.opacity(0.25))
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(isSelected ? agency.accentColor.opacity(0.12) : Color.white.opacity(0.05))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(isSelected ? agency.accentColor.opacity(0.60) : Color.white.opacity(0.10), lineWidth: 1.5)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Role Pick View
+
+private struct RolePickView: View {
+    let agency: AgencyOption
+    let onBack: () -> Void
+    let onComplete: (String) -> Void
+    @State private var selected: String = ""
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(red: 0.04, green: 0.09, blue: 0.16),
+                                    Color(red: 0.05, green: 0.18, blue: 0.25)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            .ignoresSafeArea()
+
+            Circle().fill(agency.accentColor.opacity(0.10))
+                .frame(width: 300, height: 300).blur(radius: 50)
+                .offset(x: 80, y: -200)
+
+            VStack(spacing: 0) {
+                // Back + header
+                VStack(spacing: 8) {
+                    HStack {
+                        Button(action: onBack) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "chevron.left")
+                                    .font(.system(size: 14, weight: .semibold))
+                                Text("Back")
+                                    .font(.system(size: 15, weight: .medium))
+                            }
+                            .foregroundStyle(agency.accentColor)
+                        }
+                        Spacer()
+                    }
+                    .padding(.horizontal, 24)
+
+                    VStack(spacing: 6) {
+                        // Agency pill badge
+                        HStack(spacing: 6) {
+                            Image(systemName: agency.icon)
+                                .font(.system(size: 11, weight: .bold))
+                            Text(agency.title.uppercased())
+                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .tracking(2.0)
+                        }
+                        .foregroundStyle(agency.accentColor)
+                        .padding(.horizontal, 12).padding(.vertical, 5)
+                        .background(agency.accentColor.opacity(0.15), in: Capsule())
+                        .overlay(Capsule().stroke(agency.accentColor.opacity(0.35), lineWidth: 1))
+
+                        Text("Your Role")
+                            .font(.system(size: 32, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                        Text("Select your specific position within\nyour agency.")
+                            .font(.system(size: 15))
+                            .foregroundStyle(.white.opacity(0.60))
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .padding(.top, 56)
+                .padding(.bottom, 28)
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 10) {
+                        ForEach(agency.roles, id: \.self) { role in
+                            RoleCard(
+                                icon: iconFor(role: role),
+                                title: role,
+                                subtitle: subtitleFor(role: role),
+                                accentColor: agency.accentColor,
+                                isSelected: selected == role
+                            ) {
+                                withAnimation(.spring(response: 0.3)) { selected = role }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
+                }
 
                 Button {
-                    onComplete(selectedRole.isEmpty ? "EMT / Paramedic" : selectedRole)
+                    onComplete(selected.isEmpty ? (agency.roles.first ?? "") : selected)
                 } label: {
                     HStack(spacing: 8) {
                         Text("Enter ShiftShield")
@@ -301,20 +492,52 @@ private struct RoleSelectionView: View {
                     .foregroundStyle(Color(red: 0.04, green: 0.09, blue: 0.16))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 17)
-                    .background(Color(red: 0.18, green: 0.83, blue: 0.75))
+                    .background(agency.accentColor)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 44)
-                .opacity(selectedRole.isEmpty ? 0.55 : 1.0)
-                .animation(.spring(response: 0.3), value: selectedRole)
+                .opacity(selected.isEmpty ? 0.4 : 1.0)
+                .animation(.spring(response: 0.3), value: selected)
+                .disabled(selected.isEmpty)
             }
+        }
+    }
+
+    private func iconFor(role: String) -> String {
+        switch role {
+        case "EMT / AEMT / Paramedic": return "cross.case.fill"
+        case "Fire Fighter":           return "flame.fill"
+        case "Police Officer":         return "shield.fill"
+        case "Communications Officer": return "antenna.radiowaves.left.and.right"
+        case "Corrections Officer":    return "lock.fill"
+        case "Leadership":             return "star.fill"
+        case "Administration":         return "building.columns.fill"
+        case "Peer Support":           return "person.2.fill"
+        default:                       return "person.fill"
+        }
+    }
+
+    private func subtitleFor(role: String) -> String {
+        switch role {
+        case "EMT / AEMT / Paramedic": return "Field operations, patient care & readiness"
+        case "Fire Fighter":           return "Fire suppression, rescue & readiness"
+        case "Police Officer":         return "Patrol, enforcement & field operations"
+        case "Communications Officer": return "911 dispatch, call routing & incident comms"
+        case "Corrections Officer":    return "Facility security & inmate management"
+        case "Leadership":             return "Crew oversight, anonymous wellness trends"
+        case "Administration":         return "Agency-wide analytics & deployment"
+        case "Peer Support":           return "Crew support & resource routing"
+        default:                       return ""
         }
     }
 }
 
 private struct RoleCard: View {
-    let role: (icon: String, title: String, subtitle: String)
+    let icon: String
+    let title: String
+    let subtitle: String
+    let accentColor: Color
     let isSelected: Bool
     let action: () -> Void
 
@@ -323,37 +546,35 @@ private struct RoleCard: View {
             HStack(spacing: 14) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(accentTeal.opacity(isSelected ? 0.25 : 0.10))
-                        .frame(width: 44, height: 44)
-                    Image(systemName: role.icon)
+                        .fill(accentColor.opacity(isSelected ? 0.30 : 0.12))
+                        .frame(width: 46, height: 46)
+                    Image(systemName: icon)
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(accentTeal)
+                        .foregroundStyle(accentColor)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(role.title)
+                    Text(title)
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
-                    Text(role.subtitle)
+                    Text(subtitle)
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.55))
                 }
                 Spacer()
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
-                    .foregroundStyle(isSelected ? accentTeal : .white.opacity(0.25))
+                    .foregroundStyle(isSelected ? accentColor : .white.opacity(0.25))
             }
             .padding(14)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isSelected ? accentTeal.opacity(0.12) : Color.white.opacity(0.05))
+                    .fill(isSelected ? accentColor.opacity(0.12) : Color.white.opacity(0.05))
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(isSelected ? accentTeal.opacity(0.55) : Color.white.opacity(0.10), lineWidth: 1.5)
+                            .stroke(isSelected ? accentColor.opacity(0.60) : Color.white.opacity(0.10), lineWidth: 1.5)
                     )
             )
         }
         .buttonStyle(.plain)
     }
-
-    private let accentTeal = Color(red: 0.18, green: 0.83, blue: 0.75)
 }

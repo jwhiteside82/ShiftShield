@@ -6,6 +6,10 @@ import Combine
 class AppState: ObservableObject {
     static let shared = AppState()
 
+    // Role selections (persisted via @AppStorage in OnboardingView, mirrored here for access)
+    @Published var agencyType: String = UserDefaults.standard.string(forKey: "onboardingAgencyType") ?? ""
+    @Published var specificRole: String = UserDefaults.standard.string(forKey: "onboardingRole") ?? ""
+
     @Published var checkIns: [WellnessCheckIn] = [] {
         didSet { save() }
     }
