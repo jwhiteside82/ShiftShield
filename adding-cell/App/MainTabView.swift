@@ -21,6 +21,10 @@ struct MainTabView: View {
             HandoffDashboardView()
                 .tabItem { Label("Handoff", systemImage: "arrow.right.arrow.left.circle.fill") }
                 .tag(3)
+
+            SupervisorDashboardView()
+                .tabItem { Label("Supervisor", systemImage: "person.badge.shield.checkmark.fill") }
+                .tag(4)
         }
         .tint(AppColors.accent)
     }
