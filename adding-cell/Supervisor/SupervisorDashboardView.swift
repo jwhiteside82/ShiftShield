@@ -3,13 +3,11 @@ import Charts
 
 struct SupervisorDashboardView: View {
     @State private var selectedShift: ShiftIdentifier? = nil
-    @State private var selectedMember: TeamMemberStatus? = nil
-    @State private var showingMemberDetail = false
+    @State private var selectedSummary: ShiftReadinessSummary? = nil
 
-    private var filteredMembers: [TeamMemberStatus] {
-        let all = SupervisorSampleData.teamMembers.sorted { $0.priorityLevel < $1.priorityLevel }
-        guard let shift = selectedShift else { return all }
-        return all.filter { $0.shift == shift }
+    private var displayedSummaries: [ShiftReadinessSummary] {
+        guard let shift = selectedShift else { return SupervisorSampleData.shiftSummaries }
+        return SupervisorSampleData.shiftSummaries.filter { $0.shift == shift }
     }
 
     var body: some View {
@@ -19,9 +17,10 @@ struct SupervisorDashboardView: View {
                     heroSection
                     shiftFilterRow
                     alertBanner
-                    shiftSummaryCards
+                    shiftExpandedCards
                     weeklyTrendCard
-                    teamRosterSection
+                    moodDistributionCard
+                    flagSummaryCard
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 32)
@@ -30,8 +29,8 @@ struct SupervisorDashboardView: View {
             .navigationTitle("Supervisor Dashboard")
             .navigationBarTitleDisplayMode(.large)
         }
-        .sheet(item: $selectedMember) { member in
-            MemberDetailSheet(member: member)
+        .sheet(item: $selectedSummary) { summary in
+            ShiftDetailSheet(summary: summary)
         }
     }
 
@@ -47,8 +46,7 @@ struct SupervisorDashboardView: View {
                 Text("Team Readiness")
                     .font(.caption).fontWeight(.semibold)
                     .foregroundStyle(.white.opacity(0.8))
-                    .textCase(.uppercase)
-                    .tracking(1.2)
+                    .textCase(.uppercase).tracking(1.2)
 
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("\(SupervisorSampleData.avgReadiness)")
@@ -59,7 +57,7 @@ struct SupervisorDashboardView: View {
                         .foregroundStyle(.white.opacity(0.7))
                 }
 
-                Text("\(SupervisorSampleData.atRiskMembers.count) crew members need attention")
+                Text("\(SupervisorSampleData.atRiskCount) personnel need attention")
                     .font(.subheadline).fontWeight(.medium)
                     .foregroundStyle(.white.opacity(0.9))
             }
@@ -68,7 +66,7 @@ struct SupervisorDashboardView: View {
             HStack {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text("\(SupervisorSampleData.teamMembers.count)")
+                    Text("\(SupervisorSampleData.totalPersonnel)")
                         .font(.system(size: 32, weight: .bold))
                         .foregroundStyle(.white)
                     Text("On Shift")
@@ -110,45 +108,38 @@ struct SupervisorDashboardView: View {
 
     @ViewBuilder
     private var alertBanner: some View {
-        let atRisk = SupervisorSampleData.atRiskMembers
-        if !atRisk.isEmpty {
+        let count = SupervisorSampleData.atRiskCount
+        if count > 0 {
             HStack(spacing: 12) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.title3)
-                    .foregroundStyle(AppColors.heavyRed)
-
+                    .font(.title3).foregroundStyle(AppColors.heavyRed)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(atRisk.count) crew members at risk or flagged")
+                    Text("\(count) personnel at risk or flagged")
                         .font(.subheadline).fontWeight(.bold)
                         .foregroundStyle(AppColors.primaryText)
-                    Text(atRisk.map(\.name).joined(separator: ", "))
+                    Text("Check shift breakdowns below for details")
                         .font(.caption)
                         .foregroundStyle(AppColors.subtleText)
-                        .lineLimit(1)
                 }
                 Spacer()
             }
             .padding(14)
             .background(AppColors.heavyRed.opacity(0.10))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(AppColors.heavyRed.opacity(0.35), lineWidth: 1)
-            )
+            .overlay(RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(AppColors.heavyRed.opacity(0.35), lineWidth: 1))
             .clipShape(RoundedRectangle(cornerRadius: 14))
         }
     }
 
-    // MARK: - Shift Summary Cards
+    // MARK: - Expanded Shift Cards
 
-    private var shiftSummaryCards: some View {
+    private var shiftExpandedCards: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Shift Breakdown")
                 .font(.headline).fontWeight(.bold)
-
-            HStack(spacing: 12) {
-                ForEach(SupervisorSampleData.shiftSummaries, id: \.shift) { summary in
-                    ShiftSummaryCard(summary: summary)
-                }
+            ForEach(displayedSummaries, id: \.shift) { summary in
+                ExpandedShiftCard(summary: summary)
+                    .onTapGesture { selectedSummary = summary }
             }
         }
     }
@@ -161,34 +152,20 @@ struct SupervisorDashboardView: View {
                 .font(.headline).fontWeight(.bold)
 
             Chart(SupervisorSampleData.weeklyTrend, id: \.day) { point in
-                LineMark(
-                    x: .value("Day", point.day),
-                    y: .value("Score", point.score)
-                )
-                .foregroundStyle(AppColors.accent)
-                .lineStyle(StrokeStyle(lineWidth: 2.5))
-
-                AreaMark(
-                    x: .value("Day", point.day),
-                    y: .value("Score", point.score)
-                )
-                .foregroundStyle(AppColors.accent.opacity(0.12))
-
-                PointMark(
-                    x: .value("Day", point.day),
-                    y: .value("Score", point.score)
-                )
-                .foregroundStyle(AppColors.accent)
-                .symbolSize(28)
+                LineMark(x: .value("Day", point.day), y: .value("Score", point.score))
+                    .foregroundStyle(AppColors.accent)
+                    .lineStyle(StrokeStyle(lineWidth: 2.5))
+                AreaMark(x: .value("Day", point.day), y: .value("Score", point.score))
+                    .foregroundStyle(AppColors.accent.opacity(0.12))
+                PointMark(x: .value("Day", point.day), y: .value("Score", point.score))
+                    .foregroundStyle(AppColors.accent).symbolSize(28)
             }
             .chartYScale(domain: 0...100)
             .chartYAxis {
-                AxisMarks(values: [0, 25, 50, 75, 100]) { val in
+                AxisMarks(values: [0, 25, 50, 75, 100]) { _ in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [4]))
                         .foregroundStyle(Color.secondary.opacity(0.3))
-                    AxisValueLabel()
-                        .font(.caption2)
-                        .foregroundStyle(AppColors.subtleText)
+                    AxisValueLabel().font(.caption2).foregroundStyle(AppColors.subtleText)
                 }
             }
             .chartXAxis {
@@ -203,73 +180,160 @@ struct SupervisorDashboardView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
-    // MARK: - Team Roster
+    // MARK: - Mood Distribution
 
-    private var teamRosterSection: some View {
+    private var moodDistributionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Crew Readiness")
-                    .font(.headline).fontWeight(.bold)
-                Spacer()
-                Text("\(filteredMembers.count) members")
-                    .font(.caption)
-                    .foregroundStyle(AppColors.subtleText)
-            }
+            Text("Team Mood Distribution")
+                .font(.headline).fontWeight(.bold)
 
-            ForEach(filteredMembers) { member in
-                TeamMemberRow(member: member)
-                    .onTapGesture {
-                        selectedMember = member
+            let dist = SupervisorSampleData.moodDistribution
+            HStack(spacing: 0) {
+                ForEach(dist, id: \.label) { item in
+                    if item.count > 0 {
+                        Rectangle()
+                            .fill(item.color)
+                            .frame(height: 20)
+                            .frame(maxWidth: .infinity)
+                            .overlay(
+                                Text(item.count > 1 ? "\(item.count)" : "")
+                                    .font(.caption2).fontWeight(.bold)
+                                    .foregroundStyle(.white)
+                            )
                     }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+            HStack(spacing: 14) {
+                ForEach(dist, id: \.label) { item in
+                    HStack(spacing: 4) {
+                        Circle().fill(item.color).frame(width: 8, height: 8)
+                        Text("\(item.emoji) \(item.label)")
+                            .font(.caption2).foregroundStyle(AppColors.subtleText)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .background(AppColors.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    // MARK: - Flag Summary
+
+    private var flagSummaryCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Active Concern Flags")
+                .font(.headline).fontWeight(.bold)
+
+            let flags = SupervisorSampleData.flagSummary
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(flags, id: \.flag) { item in
+                    HStack(spacing: 10) {
+                        Image(systemName: item.flag.icon)
+                            .font(.subheadline)
+                            .foregroundStyle(item.flag.color)
+                            .frame(width: 24)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(item.flag.rawValue)
+                                .font(.caption).fontWeight(.semibold)
+                                .foregroundStyle(AppColors.primaryText)
+                            Text("\(item.count) flagged")
+                                .font(.caption2)
+                                .foregroundStyle(AppColors.subtleText)
+                        }
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(item.flag.color.opacity(0.10))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
             }
         }
     }
 }
 
-// MARK: - Shift Summary Card
+// MARK: - Expanded Shift Card
 
-struct ShiftSummaryCard: View {
+struct ExpandedShiftCard: View {
     let summary: ShiftReadinessSummary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(spacing: 14) {
+            // Header row
             HStack {
-                Circle()
-                    .fill(summary.shift.color)
-                    .frame(width: 10, height: 10)
-                Text(summary.shift.label)
-                    .font(.caption).fontWeight(.bold)
-                    .foregroundStyle(AppColors.primaryText)
+                HStack(spacing: 8) {
+                    Circle().fill(summary.shift.color).frame(width: 12, height: 12)
+                    Text(summary.shift.label)
+                        .font(.headline).fontWeight(.bold)
+                        .foregroundStyle(AppColors.primaryText)
+                    Text("· \(summary.totalMembers) personnel")
+                        .font(.subheadline)
+                        .foregroundStyle(AppColors.subtleText)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("\(summary.avgScore)")
+                        .font(.system(size: 28, weight: .black))
+                        .foregroundStyle(scoreColor(summary.avgScore))
+                    Text("avg score")
+                        .font(.caption2).foregroundStyle(AppColors.subtleText)
+                }
             }
 
-            Text("\(summary.avgScore)")
-                .font(.system(size: 28, weight: .black))
-                .foregroundStyle(scoreColor(summary.avgScore))
+            // Status bar
+            GeometryReader { geo in
+                let total = max(1, summary.totalMembers)
+                let redW  = geo.size.width * CGFloat(summary.atRiskCount)  / CGFloat(total)
+                let ambW  = geo.size.width * CGFloat(summary.monitorCount) / CGFloat(total)
+                let grnW  = geo.size.width * CGFloat(summary.goodCount)    / CGFloat(total)
+                HStack(spacing: 2) {
+                    if summary.atRiskCount > 0  { RoundedRectangle(cornerRadius: 4).fill(AppColors.heavyRed).frame(width: redW, height: 10) }
+                    if summary.monitorCount > 0 { RoundedRectangle(cornerRadius: 4).fill(AppColors.warningAmber).frame(width: ambW, height: 10) }
+                    if summary.goodCount > 0    { RoundedRectangle(cornerRadius: 4).fill(AppColors.positiveGreen).frame(width: grnW, height: 10) }
+                }
+            }
+            .frame(height: 10)
 
-            Text("avg score")
-                .font(.caption2)
-                .foregroundStyle(AppColors.subtleText)
-
-            Divider()
-
-            HStack(spacing: 6) {
-                statusDot(AppColors.heavyRed, count: summary.atRiskCount)
-                statusDot(AppColors.warningAmber, count: summary.monitorCount)
-                statusDot(AppColors.positiveGreen, count: summary.goodCount)
+            // Count pills
+            HStack(spacing: 10) {
+                statPill("\(summary.atRiskCount)", label: "At Risk",  color: AppColors.heavyRed)
+                statPill("\(summary.monitorCount)", label: "Monitor", color: AppColors.warningAmber)
+                statPill("\(summary.goodCount)",    label: "Good",    color: AppColors.positiveGreen)
+                Spacer()
+                HStack(spacing: 4) {
+                    Text("Details")
+                        .font(.caption).fontWeight(.semibold)
+                        .foregroundStyle(AppColors.accent)
+                    Image(systemName: "chevron.right")
+                        .font(.caption2)
+                        .foregroundStyle(AppColors.accent)
+                }
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
         .background(AppColors.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(
+                    summary.atRiskCount > 0 ? AppColors.heavyRed.opacity(0.25) : Color.clear,
+                    lineWidth: 1
+                )
+        )
     }
 
-    private func statusDot(_ color: Color, count: Int) -> some View {
-        HStack(spacing: 3) {
-            Circle().fill(color).frame(width: 7, height: 7)
-            Text("\(count)").font(.caption2).fontWeight(.semibold)
-                .foregroundStyle(AppColors.subtleText)
+    private func statPill(_ value: String, label: String, color: Color) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text("\(value) \(label)")
+                .font(.caption).fontWeight(.medium)
+                .foregroundStyle(AppColors.primaryText)
         }
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .background(color.opacity(0.10))
+        .clipShape(Capsule())
     }
 
     private func scoreColor(_ score: Int) -> Color {
@@ -278,100 +342,6 @@ struct ShiftSummaryCard: View {
         case 60..<80:  return AppColors.accent
         case 40..<60:  return AppColors.warningAmber
         default:       return AppColors.heavyRed
-        }
-    }
-}
-
-// MARK: - Team Member Row
-
-struct TeamMemberRow: View {
-    let member: TeamMemberStatus
-
-    var body: some View {
-        HStack(spacing: 14) {
-            // Score ring
-            ZStack {
-                Circle()
-                    .stroke(member.readinessColor.opacity(0.2), lineWidth: 4)
-                Circle()
-                    .trim(from: 0, to: CGFloat(member.readinessScore) / 100)
-                    .stroke(member.readinessColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Text("\(member.readinessScore)")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(member.readinessColor)
-            }
-            .frame(width: 44, height: 44)
-
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(member.name)
-                        .font(.subheadline).fontWeight(.bold)
-                        .foregroundStyle(AppColors.primaryText)
-
-                    if member.hasCriticalPostCall {
-                        Image(systemName: "cross.circle.fill")
-                            .font(.caption2)
-                            .foregroundStyle(AppColors.heavyRed)
-                    }
-
-                    Circle()
-                        .fill(member.shift.color)
-                        .frame(width: 7, height: 7)
-                }
-
-                Text(member.license)
-                    .font(.caption)
-                    .foregroundStyle(AppColors.subtleText)
-                    .lineLimit(1)
-
-                if !member.flaggedConcerns.isEmpty {
-                    concernTags
-                }
-            }
-
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(member.mood.emoji)
-                    .font(.title3)
-                Text("\(member.callCount) calls")
-                    .font(.caption2)
-                    .foregroundStyle(AppColors.subtleText)
-            }
-        }
-        .padding(14)
-        .background(
-            member.readinessScore < 40
-                ? AppColors.heavyRed.opacity(0.07)
-                : AppColors.cardBackground
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(
-                    member.readinessScore < 40
-                        ? AppColors.heavyRed.opacity(0.3)
-                        : Color.clear,
-                    lineWidth: 1
-                )
-        )
-    }
-
-    private var concernTags: some View {
-        HStack(spacing: 4) {
-            ForEach(member.flaggedConcerns, id: \.self) { flag in
-                HStack(spacing: 3) {
-                    Image(systemName: flag.icon)
-                        .font(.system(size: 9))
-                    Text(flag.rawValue)
-                        .font(.system(size: 9, weight: .medium))
-                }
-                .padding(.horizontal, 6).padding(.vertical, 3)
-                .background(flag.color.opacity(0.15))
-                .foregroundStyle(flag.color)
-                .clipShape(Capsule())
-            }
         }
     }
 }

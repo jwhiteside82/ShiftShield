@@ -1,55 +1,27 @@
 import SwiftUI
 import Foundation
 
-// MARK: - Team Member Status
+// MARK: - Private Member Record (never exposed to UI)
 
-struct TeamMemberStatus: Identifiable {
-    let id = UUID()
-    let name: String
-    let license: String
+private struct MemberRecord {
     let shift: ShiftIdentifier
     let readinessScore: Int
     let mood: MoodLevel
     let flaggedConcerns: [ConcernFlag]
-    let lastCheckIn: Date
     let callCount: Int
     let hasCriticalPostCall: Bool
     let sleepHours: Double
-
-    var readinessLabel: String {
-        switch readinessScore {
-        case 80...100: return "Peak"
-        case 60..<80:  return "Good"
-        case 40..<60:  return "Monitor"
-        default:       return "At Risk"
-        }
-    }
-
-    var readinessColor: Color {
-        switch readinessScore {
-        case 80...100: return AppColors.positiveGreen
-        case 60..<80:  return AppColors.accent
-        case 40..<60:  return AppColors.warningAmber
-        default:       return AppColors.heavyRed
-        }
-    }
-
-    var priorityLevel: Int {
-        if readinessScore < 40 || hasCriticalPostCall { return 0 }
-        if readinessScore < 60 || !flaggedConcerns.isEmpty { return 1 }
-        return 2
-    }
 }
 
 // MARK: - Concern Flags
 
 enum ConcernFlag: String, CaseIterable {
-    case lowSleep = "Low Sleep"
-    case highStress = "High Stress"
-    case criticalCall = "Critical Call"
+    case lowSleep      = "Low Sleep"
+    case highStress    = "High Stress"
+    case criticalCall  = "Critical Call"
     case imsafeConcern = "IMSAFE Flag"
-    case missedMeal = "Missed Meal"
-    case lowMood = "Low Mood"
+    case missedMeal    = "Missed Meal"
+    case lowMood       = "Low Mood"
 
     var icon: String {
         switch self {
@@ -74,9 +46,26 @@ enum ConcernFlag: String, CaseIterable {
     }
 }
 
+// MARK: - Mood Distribution Item
+
+struct MoodDistItem {
+    let label: String
+    let emoji: String
+    let count: Int
+    let color: Color
+}
+
+// MARK: - Flag Count Item
+
+struct FlagCountItem {
+    let flag: ConcernFlag
+    let count: Int
+}
+
 // MARK: - Shift Summary
 
-struct ShiftReadinessSummary {
+struct ShiftReadinessSummary: Identifiable {
+    let id = UUID()
     let shift: ShiftIdentifier
     let avgScore: Int
     let atRiskCount: Int
@@ -84,97 +73,117 @@ struct ShiftReadinessSummary {
     let goodCount: Int
     let totalMembers: Int
 
+    // Sleep aggregates
+    let avgSleepHours: Double
+    let lowSleepCount: Int
+    let goodSleepCount: Int
+
+    // Call aggregates
+    let totalCalls: Int
+    let highCallCount: Int
+    let criticalCallCount: Int
+
+    // Flags breakdown
+    let flagBreakdown: [FlagCountItem]
+
+    // Mood breakdown
+    let moodBreakdown: [MoodDistItem]
+
     var atRiskPercent: Double { Double(atRiskCount) / Double(max(1, totalMembers)) }
 }
 
 // MARK: - Sample Supervisor Data
 
 enum SupervisorSampleData {
-    static let teamMembers: [TeamMemberStatus] = [
-        TeamMemberStatus(
-            name: "Burton", license: "Captain/Paramedic", shift: .a,
-            readinessScore: 82, mood: .good, flaggedConcerns: [],
-            lastCheckIn: Date().addingTimeInterval(-3600), callCount: 4,
-            hasCriticalPostCall: false, sleepHours: 7.5
-        ),
-        TeamMemberStatus(
-            name: "Whiteside", license: "Paramedic", shift: .a,
-            readinessScore: 74, mood: .okay, flaggedConcerns: [.criticalCall],
-            lastCheckIn: Date().addingTimeInterval(-1800), callCount: 7,
-            hasCriticalPostCall: true, sleepHours: 6.5
-        ),
-        TeamMemberStatus(
-            name: "Shields", license: "Paramedic", shift: .a,
-            readinessScore: 58, mood: .poor, flaggedConcerns: [.lowSleep, .highStress],
-            lastCheckIn: Date().addingTimeInterval(-7200), callCount: 9,
-            hasCriticalPostCall: false, sleepHours: 4.5
-        ),
-        TeamMemberStatus(
-            name: "Fox", license: "AEMT", shift: .a,
-            readinessScore: 91, mood: .great, flaggedConcerns: [],
-            lastCheckIn: Date().addingTimeInterval(-900), callCount: 3,
-            hasCriticalPostCall: false, sleepHours: 8.0
-        ),
-        TeamMemberStatus(
-            name: "Hensley", license: "AEMT", shift: .a,
-            readinessScore: 34, mood: .terrible, flaggedConcerns: [.lowSleep, .criticalCall, .lowMood],
-            lastCheckIn: Date().addingTimeInterval(-5400), callCount: 11,
-            hasCriticalPostCall: true, sleepHours: 3.5
-        ),
-        TeamMemberStatus(
-            name: "Christner", license: "Lieutenant/Paramedic", shift: .b,
-            readinessScore: 79, mood: .good, flaggedConcerns: [],
-            lastCheckIn: Date().addingTimeInterval(-2700), callCount: 5,
-            hasCriticalPostCall: false, sleepHours: 7.0
-        ),
-        TeamMemberStatus(
-            name: "Neises", license: "FTO/Paramedic", shift: .b,
-            readinessScore: 85, mood: .great, flaggedConcerns: [],
-            lastCheckIn: Date().addingTimeInterval(-600), callCount: 2,
-            hasCriticalPostCall: false, sleepHours: 8.5
-        ),
-        TeamMemberStatus(
-            name: "Corby", license: "EMT", shift: .b,
-            readinessScore: 47, mood: .poor, flaggedConcerns: [.missedMeal, .highStress],
-            lastCheckIn: Date().addingTimeInterval(-10800), callCount: 8,
-            hasCriticalPostCall: false, sleepHours: 5.5
-        ),
-        TeamMemberStatus(
-            name: "Miller", license: "AEMT", shift: .c,
-            readinessScore: 68, mood: .okay, flaggedConcerns: [.imsafeConcern],
-            lastCheckIn: Date().addingTimeInterval(-4500), callCount: 6,
-            hasCriticalPostCall: false, sleepHours: 6.0
-        ),
-        TeamMemberStatus(
-            name: "Troughton", license: "Paramedic", shift: .c,
-            readinessScore: 88, mood: .great, flaggedConcerns: [],
-            lastCheckIn: Date().addingTimeInterval(-1200), callCount: 3,
-            hasCriticalPostCall: false, sleepHours: 8.0
-        ),
+
+    // Private aggregated records — no identifying info
+    private static let records: [MemberRecord] = [
+        // A Shift
+        MemberRecord(shift: .a, readinessScore: 82, mood: .good,    flaggedConcerns: [],                               callCount: 4,  hasCriticalPostCall: false, sleepHours: 7.5),
+        MemberRecord(shift: .a, readinessScore: 74, mood: .okay,    flaggedConcerns: [.criticalCall],                  callCount: 7,  hasCriticalPostCall: true,  sleepHours: 6.5),
+        MemberRecord(shift: .a, readinessScore: 58, mood: .poor,    flaggedConcerns: [.lowSleep, .highStress],         callCount: 9,  hasCriticalPostCall: false, sleepHours: 4.5),
+        MemberRecord(shift: .a, readinessScore: 91, mood: .great,   flaggedConcerns: [],                               callCount: 3,  hasCriticalPostCall: false, sleepHours: 8.0),
+        MemberRecord(shift: .a, readinessScore: 34, mood: .terrible,flaggedConcerns: [.lowSleep, .criticalCall, .lowMood], callCount: 11, hasCriticalPostCall: true, sleepHours: 3.5),
+        // B Shift
+        MemberRecord(shift: .b, readinessScore: 79, mood: .good,    flaggedConcerns: [],                               callCount: 5,  hasCriticalPostCall: false, sleepHours: 7.0),
+        MemberRecord(shift: .b, readinessScore: 85, mood: .great,   flaggedConcerns: [],                               callCount: 2,  hasCriticalPostCall: false, sleepHours: 8.5),
+        MemberRecord(shift: .b, readinessScore: 47, mood: .poor,    flaggedConcerns: [.missedMeal, .highStress],       callCount: 8,  hasCriticalPostCall: false, sleepHours: 5.5),
+        // C Shift
+        MemberRecord(shift: .c, readinessScore: 68, mood: .okay,    flaggedConcerns: [.imsafeConcern],                 callCount: 6,  hasCriticalPostCall: false, sleepHours: 6.0),
+        MemberRecord(shift: .c, readinessScore: 88, mood: .great,   flaggedConcerns: [],                               callCount: 3,  hasCriticalPostCall: false, sleepHours: 8.0),
     ]
 
-    static var atRiskMembers: [TeamMemberStatus] {
-        teamMembers.filter { $0.readinessScore < 60 || $0.hasCriticalPostCall }
-                   .sorted { $0.readinessScore < $1.readinessScore }
+    static var totalPersonnel: Int { records.count }
+
+    static var atRiskCount: Int {
+        records.filter { $0.readinessScore < 60 || $0.hasCriticalPostCall }.count
     }
 
     static var avgReadiness: Int {
-        let total = teamMembers.map(\.readinessScore).reduce(0, +)
-        return total / max(1, teamMembers.count)
+        let total = records.map(\.readinessScore).reduce(0, +)
+        return total / max(1, records.count)
     }
 
     static var shiftSummaries: [ShiftReadinessSummary] {
         ShiftIdentifier.allCases.map { shift in
-            let members = teamMembers.filter { $0.shift == shift }
-            let avg = members.isEmpty ? 0 : members.map(\.readinessScore).reduce(0, +) / members.count
+            let members = records.filter { $0.shift == shift }
+            let count = max(1, members.count)
+            let avg = members.map(\.readinessScore).reduce(0, +) / count
+
+            let avgSleep = members.map(\.sleepHours).reduce(0, +) / Double(count)
+            let lowSleep = members.filter { $0.sleepHours < 5 }.count
+            let goodSleep = members.filter { $0.sleepHours >= 7 }.count
+
+            let totalCalls = members.map(\.callCount).reduce(0, +)
+            let highCalls = members.filter { $0.callCount >= 10 }.count
+            let critCalls = members.filter { $0.hasCriticalPostCall }.count
+
+            let flagBreakdown: [FlagCountItem] = ConcernFlag.allCases.compactMap { flag in
+                let cnt = members.filter { $0.flaggedConcerns.contains(flag) }.count
+                return cnt > 0 ? FlagCountItem(flag: flag, count: cnt) : nil
+            }
+
+            let moodBreakdown: [MoodDistItem] = [
+                MoodDistItem(label: "Great",    emoji: "😄", count: members.filter { $0.mood == .great }.count,   color: AppColors.positiveGreen),
+                MoodDistItem(label: "Good",     emoji: "🙂", count: members.filter { $0.mood == .good }.count,    color: AppColors.accent),
+                MoodDistItem(label: "Okay",     emoji: "😐", count: members.filter { $0.mood == .okay }.count,    color: AppColors.warningAmber),
+                MoodDistItem(label: "Poor",     emoji: "😟", count: members.filter { $0.mood == .poor }.count,    color: Color.orange),
+                MoodDistItem(label: "Terrible", emoji: "😞", count: members.filter { $0.mood == .terrible }.count, color: AppColors.heavyRed),
+            ]
+
             return ShiftReadinessSummary(
                 shift: shift,
                 avgScore: avg,
                 atRiskCount: members.filter { $0.readinessScore < 40 }.count,
                 monitorCount: members.filter { $0.readinessScore >= 40 && $0.readinessScore < 60 }.count,
                 goodCount: members.filter { $0.readinessScore >= 60 }.count,
-                totalMembers: members.count
+                totalMembers: members.count,
+                avgSleepHours: avgSleep,
+                lowSleepCount: lowSleep,
+                goodSleepCount: goodSleep,
+                totalCalls: totalCalls,
+                highCallCount: highCalls,
+                criticalCallCount: critCalls,
+                flagBreakdown: flagBreakdown,
+                moodBreakdown: moodBreakdown
             )
+        }
+    }
+
+    static var moodDistribution: [MoodDistItem] {
+        [
+            MoodDistItem(label: "Great",    emoji: "😄", count: records.filter { $0.mood == .great }.count,    color: AppColors.positiveGreen),
+            MoodDistItem(label: "Good",     emoji: "🙂", count: records.filter { $0.mood == .good }.count,     color: AppColors.accent),
+            MoodDistItem(label: "Okay",     emoji: "😐", count: records.filter { $0.mood == .okay }.count,     color: AppColors.warningAmber),
+            MoodDistItem(label: "Poor",     emoji: "😟", count: records.filter { $0.mood == .poor }.count,     color: Color.orange),
+            MoodDistItem(label: "Terrible", emoji: "😞", count: records.filter { $0.mood == .terrible }.count, color: AppColors.heavyRed),
+        ]
+    }
+
+    static var flagSummary: [FlagCountItem] {
+        ConcernFlag.allCases.compactMap { flag in
+            let cnt = records.filter { $0.flaggedConcerns.contains(flag) }.count
+            return cnt > 0 ? FlagCountItem(flag: flag, count: cnt) : nil
         }
     }
 
