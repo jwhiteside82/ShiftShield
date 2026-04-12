@@ -1,5 +1,4 @@
 import SwiftUI
-import WatchKit
 
 // MARK: - Watch Post-Call Quick Log
 
@@ -191,8 +190,8 @@ struct WatchPostCallView: View {
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         }
+        .sensoryFeedback(.success, trigger: done)
         .onAppear {
-            WKInterfaceDevice.current().play(.success)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
                 dismiss()
             }

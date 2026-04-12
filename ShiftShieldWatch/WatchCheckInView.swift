@@ -1,5 +1,4 @@
 import SwiftUI
-import WatchKit
 
 // MARK: - Watch Quick Check-In (accelerated 3-slider flow)
 
@@ -97,8 +96,8 @@ struct WatchCheckInView: View {
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         }
+        .sensoryFeedback(.success, trigger: done)
         .onAppear {
-            WKInterfaceDevice.current().play(.success)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
                 dismiss()
             }
