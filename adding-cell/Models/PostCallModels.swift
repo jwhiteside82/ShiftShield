@@ -48,10 +48,13 @@ struct PostCallCheckIn: Identifiable, Codable {
     let emotionalLoad: Int     // 1 (light) – 5 (very heavy)
     let needsSupport: Bool
     let note: String?
+    /// Minutes taken to complete the Patient Care Report/Chart (nil = not logged)
+    let pcrMinutes: Int?
 
     init(id: UUID = UUID(), date: Date = .now,
          callType: CallType, stressImpact: Int, emotionalLoad: Int,
-         needsSupport: Bool = false, note: String? = nil) {
+         needsSupport: Bool = false, note: String? = nil,
+         pcrMinutes: Int? = nil) {
         self.id = id
         self.date = date
         self.callType = callType
@@ -59,14 +62,38 @@ struct PostCallCheckIn: Identifiable, Codable {
         self.emotionalLoad = emotionalLoad
         self.needsSupport = needsSupport
         self.note = note
+        self.pcrMinutes = pcrMinutes
     }
 
-    /// Readiness penalty contributed by this check-in (0–20 pts reduction)
+    // MARK: PCR time penalty (0–8 pts)
+    // Normal PCR ~ ≤20 min. Extended time suggests fatigue / cognitive load.
+    var pcrPenalty: Int {
+        guard let mins = pcrMinutes else { return 0 }
+        switch mins {
+        case ..<21:  return 0
+        case 21..<35: return 2
+        case 35..<60: return 4
+        case 60..<90: return 6
+        default:      return 8
+        }
+    }
+
+    var pcrPerformanceLabel: String? {
+        guard let mins = pcrMinutes else { return nil }
+        switch mins {
+        case ..<21:   return "Efficient"
+        case 21..<35: return "Normal"
+        case 35..<60: return "Elevated"
+        default:      return "High Load"
+        }
+    }
+
+    /// Readiness penalty contributed by this check-in (0–25 pts reduction)
     var readinessPenalty: Int {
         let base = (stressImpact + emotionalLoad - 2) // 0-8 range
         let multiplier: Double = callType.isHighStress ? 1.4 : 1.0
-        let raw = Double(base) * multiplier * 2.5
-        return min(20, Int(raw))
+        let callPenalty = min(20, Int(Double(base) * multiplier * 2.5))
+        return min(25, callPenalty + pcrPenalty)
     }
 
     var severityLabel: String {

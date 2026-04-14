@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ReadinessDashboardView: View {
     @EnvironmentObject private var state: AppState
+    @ObservedObject private var locationMgr = LocationManager.shared
     @State private var showLogSheet = false
     @State private var showPostCall = false
     @State private var showMealLog = false
@@ -11,6 +12,7 @@ struct ReadinessDashboardView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     adjustedScoreHero
+                    timeOnTaskCard
                     if state.shiftReadinessPenalty > 0 {
                         callImpactCard
                     }
@@ -36,6 +38,10 @@ struct ReadinessDashboardView: View {
                         Button { showMealLog = true } label: {
                             Label("Log Meal / Missed Meal", systemImage: "fork.knife")
                         }
+                        Divider()
+                        Button { anchorStation() } label: {
+                            Label("Set Station Location", systemImage: "building.2.fill")
+                        }
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.title3)
@@ -52,7 +58,14 @@ struct ReadinessDashboardView: View {
             .sheet(isPresented: $showMealLog) {
                 MealLogSheet(isPresented: $showMealLog).environmentObject(state)
             }
+            .onAppear {
+                locationMgr.startTracking()
+            }
         }
+    }
+
+    private func anchorStation() {
+        locationMgr.anchorStationLocation()
     }
 
     // MARK: - Adjusted Hero
@@ -110,6 +123,12 @@ struct ReadinessDashboardView: View {
         .padding(16)
         .background(AppColors.cardBackground)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    // MARK: - Time on Task Card
+
+    private var timeOnTaskCard: some View {
+        TimeOnTaskCard(locationMgr: locationMgr)
     }
 
     // MARK: - Sleep / Fatigue Card

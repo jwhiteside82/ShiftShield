@@ -74,24 +74,55 @@ struct PostCallSectionView: View {
     private var readinessImpactRow: some View {
         let penalty = state.shiftReadinessPenalty
         let adjusted = state.adjustedReadinessScore
+        let breakdown = state.penaltyBreakdown
         let color: Color = adjusted >= 70 ? AppColors.positiveGreen : adjusted >= 50 ? AppColors.warningAmber : AppColors.heavyRed
 
-        return HStack(spacing: 10) {
-            Image(systemName: "gauge.with.needle")
-                .font(.caption).foregroundStyle(color)
-            Text("Shift readiness: ")
-                .font(.caption).foregroundStyle(AppColors.subtleText)
-            + Text("\(adjusted)/100")
-                .font(.caption).fontWeight(.bold).foregroundStyle(color)
-            Spacer()
+        return VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                Image(systemName: "gauge.with.needle")
+                    .font(.caption).foregroundStyle(color)
+                Text("Shift readiness: ")
+                    .font(.caption).foregroundStyle(AppColors.subtleText)
+                + Text("\(adjusted)/100")
+                    .font(.caption).fontWeight(.bold).foregroundStyle(color)
+                Spacer()
+                if penalty > 0 {
+                    Text("−\(penalty) total")
+                        .font(.caption2).foregroundStyle(AppColors.subtleText)
+                }
+            }
             if penalty > 0 {
-                Text("−\(penalty) from calls")
-                    .font(.caption2).foregroundStyle(AppColors.subtleText)
+                HStack(spacing: 12) {
+                    if breakdown.calls > 0 {
+                        penaltyChip(icon: "staroflife.fill", label: "Calls −\(breakdown.calls)")
+                    }
+                    if breakdown.pcr > 0 {
+                        penaltyChip(icon: "doc.text.fill", label: "PCR −\(breakdown.pcr)")
+                    }
+                    if breakdown.meals > 0 {
+                        penaltyChip(icon: "fork.knife", label: "Meals −\(breakdown.meals)")
+                    }
+                    if breakdown.fieldTime > 0 {
+                        penaltyChip(icon: "timer", label: "Field −\(breakdown.fieldTime)")
+                    }
+                    Spacer()
+                }
             }
         }
         .padding(10)
         .background(color.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
+    private func penaltyChip(icon: String, label: String) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: icon).font(.system(size: 8))
+            Text(label).font(.system(size: 9))
+        }
+        .foregroundStyle(AppColors.subtleText)
+        .padding(.horizontal, 6).padding(.vertical, 3)
+        .background(AppColors.cardBackground)
+        .clipShape(Capsule())
     }
 }
 
@@ -122,9 +153,16 @@ struct PostCallRowView: View {
                 Text(entry.callType.rawValue)
                     .font(.caption).fontWeight(.semibold)
                     .foregroundStyle(AppColors.primaryText)
-                Text(entry.severityLabel)
-                    .font(.caption2)
-                    .foregroundStyle(severityColor)
+                HStack(spacing: 6) {
+                    Text(entry.severityLabel)
+                        .font(.caption2)
+                        .foregroundStyle(severityColor)
+                    if let mins = entry.pcrMinutes {
+                        Text("· PCR \(mins)m")
+                            .font(.caption2)
+                            .foregroundStyle(AppColors.subtleText)
+                    }
+                }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {

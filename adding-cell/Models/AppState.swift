@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import CoreLocation
 
 // MARK: - Shared App State (persisted locally)
 
@@ -204,17 +205,34 @@ class AppState: ObservableObject {
 
     var latestReadiness: ReadinessEntry? { readinessEntries.first }
 
-    /// Total readiness penalty from today's post-call check-ins (capped at 35)
+    /// Total readiness penalty from today's post-call check-ins, meals, PCR time, and field time (capped at 45)
     var shiftReadinessPenalty: Int {
         let calendar = Calendar.current
         let todayCheckIns = postCallCheckIns.filter { calendar.isDateInToday($0.date) }
         let callTotal = todayCheckIns.reduce(0) { $0 + $1.readinessPenalty }
         let mealTotal = mealLogs.filter { calendar.isDateInToday($0.date) }
             .reduce(0) { $0 + $1.readinessPenalty }
-        return min(40, callTotal + mealTotal)
+        let locationPenalty = LocationManager.shared.fieldTimePenalty
+        return min(45, callTotal + mealTotal + locationPenalty)
     }
 
-    /// Baseline readiness score adjusted by today's call + nutrition load
+    /// Breakdown of penalty contributors for display
+    var penaltyBreakdown: (calls: Int, meals: Int, pcr: Int, fieldTime: Int) {
+        let calendar = Calendar.current
+        let todayCheckIns = postCallCheckIns.filter { calendar.isDateInToday($0.date) }
+        let callOnly = todayCheckIns.reduce(0) { total, entry in
+            let base = (entry.stressImpact + entry.emotionalLoad - 2)
+            let mult: Double = entry.callType.isHighStress ? 1.4 : 1.0
+            return total + min(20, Int(Double(base) * mult * 2.5))
+        }
+        let pcrOnly = todayCheckIns.reduce(0) { $0 + $1.pcrPenalty }
+        let mealTotal = mealLogs.filter { calendar.isDateInToday($0.date) }
+            .reduce(0) { $0 + $1.readinessPenalty }
+        let locationPenalty = LocationManager.shared.fieldTimePenalty
+        return (callOnly, mealTotal, pcrOnly, locationPenalty)
+    }
+
+    /// Baseline readiness score adjusted by today's call + nutrition + location load
     var adjustedReadinessScore: Int {
         let base = latestReadiness?.readinessScore ?? 70
         return max(0, base - shiftReadinessPenalty)

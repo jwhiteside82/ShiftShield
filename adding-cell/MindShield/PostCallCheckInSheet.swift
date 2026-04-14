@@ -11,6 +11,8 @@ struct PostCallCheckInSheet: View {
     @State private var note = ""
     @State private var saved = false
     @State private var showCallTypePicker = false
+    @State private var pcrMinutes: Int = 15
+    @State private var logPCR = false
 
     var body: some View {
         NavigationStack {
@@ -19,6 +21,7 @@ struct PostCallCheckInSheet: View {
                     headerBanner
                     callTypeSection
                     impactSection
+                    pcrSection
                     supportToggle
                     noteSection
                     impactPreview
@@ -163,6 +166,84 @@ struct PostCallCheckInSheet: View {
         }
     }
 
+    // MARK: - PCR Time Section
+
+    private var pcrSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $logPCR.animation()) {
+                HStack(spacing: 10) {
+                    Image(systemName: "doc.text.fill")
+                        .foregroundStyle(AppColors.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Log Patient Care Chart Time")
+                            .font(.subheadline).fontWeight(.semibold)
+                        Text("How long did it take to complete the PCR?")
+                            .font(.caption).foregroundStyle(AppColors.subtleText)
+                    }
+                }
+            }
+            .tint(AppColors.accent)
+
+            if logPCR {
+                VStack(spacing: 10) {
+                    HStack {
+                        Text("PCR Completion Time")
+                            .font(.caption).foregroundStyle(AppColors.subtleText)
+                        Spacer()
+                        Text("\(pcrMinutes) min")
+                            .font(.subheadline).fontWeight(.semibold)
+                            .foregroundStyle(pcrColor)
+                    }
+                    Slider(value: Binding(
+                        get: { Double(pcrMinutes) },
+                        set: { pcrMinutes = Int($0) }
+                    ), in: 5...120, step: 5)
+                    .tint(pcrColor)
+
+                    HStack {
+                        Text("5m").font(.caption2).foregroundStyle(AppColors.subtleText)
+                        Spacer()
+                        if let label = pcrPerformanceLabel {
+                            Text(label)
+                                .font(.caption2).fontWeight(.medium)
+                                .foregroundStyle(pcrColor)
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(pcrColor.opacity(0.12))
+                                .clipShape(Capsule())
+                        }
+                        Spacer()
+                        Text("120m").font(.caption2).foregroundStyle(AppColors.subtleText)
+                    }
+                }
+                .padding(12)
+                .background(AppColors.surfaceBackground)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .padding(14)
+        .background(AppColors.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var pcrColor: Color {
+        switch pcrMinutes {
+        case ..<21:  return AppColors.positiveGreen
+        case 21..<35: return AppColors.warningAmber
+        case 35..<60: return AppColors.warningAmber
+        default:      return AppColors.heavyRed
+        }
+    }
+
+    private var pcrPerformanceLabel: String? {
+        switch pcrMinutes {
+        case ..<21:   return "Efficient"
+        case 21..<35: return "Normal"
+        case 35..<60: return "Elevated – possible fatigue"
+        default:      return "High Load – fatigue indicator"
+        }
+    }
+
     // MARK: - Support Toggle
 
     private var supportToggle: some View {
@@ -229,7 +310,17 @@ struct PostCallCheckInSheet: View {
     private var previewPenalty: Int {
         let base = (Int(stressImpact) + Int(emotionalLoad) - 2)
         let multiplier: Double = selectedCallType.isHighStress ? 1.4 : 1.0
-        return min(20, Int(Double(base) * multiplier * 2.5))
+        let callPenalty = min(20, Int(Double(base) * multiplier * 2.5))
+        let pcrPenalty: Int = logPCR ? {
+            switch pcrMinutes {
+            case ..<21:   return 0
+            case 21..<35: return 2
+            case 35..<60: return 4
+            case 60..<90: return 6
+            default:      return 8
+            }
+        }() : 0
+        return min(25, callPenalty + pcrPenalty)
     }
 
     // MARK: - Saved Overlay
@@ -258,7 +349,8 @@ struct PostCallCheckInSheet: View {
             stressImpact: Int(stressImpact),
             emotionalLoad: Int(emotionalLoad),
             needsSupport: needsSupport,
-            note: note.isEmpty ? nil : note
+            note: note.isEmpty ? nil : note,
+            pcrMinutes: logPCR ? pcrMinutes : nil
         )
         state.addPostCallCheckIn(entry)
         withAnimation { saved = true }
