@@ -425,14 +425,26 @@ struct DrillDetailSheet: View {
     }
 
     private var completedBanner: some View {
-        VStack(spacing: 10) {
+        let minutes = drill.durationMinutes
+        return VStack(spacing: 10) {
             Image(systemName: "checkmark.seal.fill").font(.system(size: 44)).foregroundStyle(AppColors.positiveGreen)
             Text("Drill Complete! 🎉").font(.headline)
             Text("Great work. Stay sharp and stay safe.").font(.subheadline).foregroundStyle(AppColors.subtleText)
+            HStack(spacing: 6) {
+                Image(systemName: "clock.fill").font(.caption).foregroundStyle(AppColors.accent)
+                Text("\(minutes) min logged to time on task")
+                    .font(.caption).fontWeight(.semibold).foregroundStyle(AppColors.accent)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            .background(AppColors.accent.opacity(0.1))
+            .clipShape(Capsule())
         }
         .frame(maxWidth: .infinity).padding(20)
         .background(AppColors.positiveGreen.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .onAppear {
+            LocationManager.shared.addTrainingTime(minutes: minutes)
+        }
     }
 }
 
@@ -446,6 +458,7 @@ struct TrainingDrill: Identifiable {
     let icon: String
     let categoryColor: Color
     let duration: String
+    let durationMinutes: Int
     let difficulty: String
     let steps: [String]
 }
@@ -474,6 +487,7 @@ enum TrainingSampleData {
             icon: "heart.fill",
             categoryColor: AppColors.heavyRed,
             duration: "5 min",
+            durationMinutes: 5,
             difficulty: "Hard",
             steps: [
                 "Confirm scene safety and don PPE.",
@@ -493,6 +507,7 @@ enum TrainingSampleData {
             icon: "radio",
             categoryColor: AppColors.warningAmber,
             duration: "3 min",
+            durationMinutes: 3,
             difficulty: "Easy",
             steps: [
                 "Identify yourself, your unit, and destination hospital.",
@@ -510,6 +525,7 @@ enum TrainingSampleData {
             icon: "figure.walk",
             categoryColor: AppColors.heavyRed,
             duration: "4 min",
+            durationMinutes: 4,
             difficulty: "Med",
             steps: [
                 "Assess mechanism of injury — does it meet SMR criteria?",
@@ -527,6 +543,7 @@ enum TrainingSampleData {
             icon: "car.side",
             categoryColor: AppColors.positiveGreen,
             duration: "2 min",
+            durationMinutes: 2,
             difficulty: "Easy",
             steps: [
                 "Check all exterior lights: headlights, brake, reverse, emergency.",

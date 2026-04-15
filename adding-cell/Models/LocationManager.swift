@@ -44,6 +44,9 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
     @Published var fieldDepartureTime: Date?
     @Published var totalFieldMinutesToday: Int = 0
 
+    // Training time accumulated during this shift
+    @Published var totalTrainingMinutesToday: Int = 0
+
     private let manager = CLLocationManager()
     private let stationRadiusMeters: Double = 150   // within 150 m = "at station"
     private var savedStation: CLLocation? {
@@ -67,6 +70,7 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         authorizationStatus = manager.authorizationStatus
         stationLocation = savedStation
         totalFieldMinutesToday = UserDefaults.standard.integer(forKey: "field_minutes_today")
+        totalTrainingMinutesToday = UserDefaults.standard.integer(forKey: "training_minutes_today")
         if let ts = UserDefaults.standard.object(forKey: "shift_start") as? Date {
             shiftStartTime = ts
         }
@@ -100,9 +104,19 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         UserDefaults.standard.set(Date(), forKey: "shift_start")
         totalFieldMinutesToday = 0
         UserDefaults.standard.set(0, forKey: "field_minutes_today")
+        totalTrainingMinutesToday = 0
+        UserDefaults.standard.set(0, forKey: "training_minutes_today")
         fieldDepartureTime = nil
         taskStatus = .atStation
         NSLog("[LocationManager] Station anchored at \(loc.coordinate.latitude), \(loc.coordinate.longitude)")
+    }
+
+    /// Call this when a training drill or module is completed to record time spent
+    func addTrainingTime(minutes: Int) {
+        guard minutes > 0 else { return }
+        totalTrainingMinutesToday += minutes
+        UserDefaults.standard.set(totalTrainingMinutesToday, forKey: "training_minutes_today")
+        NSLog("[LocationManager] Training time added: \(minutes)m. Total training: \(totalTrainingMinutesToday)m")
     }
 
     /// Reset at end of shift
@@ -111,10 +125,12 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         savedStation = nil
         shiftStartTime = nil
         totalFieldMinutesToday = 0
+        totalTrainingMinutesToday = 0
         fieldDepartureTime = nil
         taskStatus = .unknown
         UserDefaults.standard.removeObject(forKey: "shift_start")
         UserDefaults.standard.set(0, forKey: "field_minutes_today")
+        UserDefaults.standard.set(0, forKey: "training_minutes_today")
     }
 
     // MARK: - CLLocationManagerDelegate
@@ -175,6 +191,11 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
             total += Int(Date().timeIntervalSince(departure) / 60)
         }
         return total
+    }
+
+    /// Combined time-on-task: field time + training time
+    var totalTimeOnTaskMinutes: Int {
+        totalShiftFieldMinutes + totalTrainingMinutesToday
     }
 
     /// Returns a readiness penalty (0–10) based on excessive field time without break

@@ -311,6 +311,11 @@ struct ExpandedShiftCard: View {
                         .foregroundStyle(AppColors.accent)
                 }
             }
+
+            Divider()
+
+            // Time on Task summary row
+            timeOnTaskRow
         }
         .padding(16)
         .background(AppColors.cardBackground)
@@ -322,6 +327,32 @@ struct ExpandedShiftCard: View {
                     lineWidth: 1
                 )
         )
+    }
+
+    private var timeOnTaskRow: some View {
+        let fieldH = summary.totalFieldMinutes / 60
+        let fieldM = summary.totalFieldMinutes % 60
+        let trainH = summary.totalTrainingMinutes / 60
+        let trainM = summary.totalTrainingMinutes % 60
+        let fieldLabel = fieldH > 0 ? "\(fieldH)h \(fieldM)m" : "\(fieldM)m"
+        let trainLabel = trainH > 0 ? "\(trainH)h \(trainM)m" : "\(trainM)m"
+        return HStack(spacing: 12) {
+            Image(systemName: "timer")
+                .font(.caption).foregroundStyle(AppColors.accent)
+            HStack(spacing: 6) {
+                Image(systemName: "car.side.fill").font(.system(size: 9))
+                    .foregroundStyle(AppColors.warningAmber)
+                Text("Field: \(fieldLabel)")
+                    .font(.caption2).foregroundStyle(AppColors.subtleText)
+            }
+            HStack(spacing: 6) {
+                Image(systemName: "book.fill").font(.system(size: 9))
+                    .foregroundStyle(AppColors.accent)
+                Text("Training: \(trainLabel)")
+                    .font(.caption2).foregroundStyle(AppColors.subtleText)
+            }
+            Spacer()
+        }
     }
 
     private func statPill(_ value: String, label: String, color: Color) -> some View {

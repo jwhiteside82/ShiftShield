@@ -352,6 +352,7 @@ struct ModuleDetailSheet: View {
     private var markCompleteButton: some View {
         Button {
             store.markModuleCompleted(module.id)
+            LocationManager.shared.addTrainingTime(minutes: module.estimatedMinutes)
             dismiss()
         } label: {
             Label("Mark as Completed", systemImage: "checkmark.circle.fill")

@@ -11,6 +11,10 @@ private struct MemberRecord {
     let callCount: Int
     let hasCriticalPostCall: Bool
     let sleepHours: Double
+    // Time on task: field minutes + training minutes
+    let fieldMinutes: Int
+    let trainingMinutes: Int
+    var timeOnTaskMinutes: Int { fieldMinutes + trainingMinutes }
 }
 
 // MARK: - Concern Flags
@@ -83,6 +87,11 @@ struct ShiftReadinessSummary: Identifiable {
     let highCallCount: Int
     let criticalCallCount: Int
 
+    // Time on task aggregates (anonymised — shift totals only)
+    let totalFieldMinutes: Int
+    let totalTrainingMinutes: Int
+    let avgTimeOnTaskMinutes: Int
+
     // Flags breakdown
     let flagBreakdown: [FlagCountItem]
 
@@ -90,6 +99,7 @@ struct ShiftReadinessSummary: Identifiable {
     let moodBreakdown: [MoodDistItem]
 
     var atRiskPercent: Double { Double(atRiskCount) / Double(max(1, totalMembers)) }
+    var totalTimeOnTaskMinutes: Int { totalFieldMinutes + totalTrainingMinutes }
 }
 
 // MARK: - Sample Supervisor Data
@@ -99,18 +109,18 @@ enum SupervisorSampleData {
     // Private aggregated records — no identifying info
     private static let records: [MemberRecord] = [
         // A Shift
-        MemberRecord(shift: .a, readinessScore: 82, mood: .good,    flaggedConcerns: [],                               callCount: 4,  hasCriticalPostCall: false, sleepHours: 7.5),
-        MemberRecord(shift: .a, readinessScore: 74, mood: .okay,    flaggedConcerns: [.criticalCall],                  callCount: 7,  hasCriticalPostCall: true,  sleepHours: 6.5),
-        MemberRecord(shift: .a, readinessScore: 58, mood: .poor,    flaggedConcerns: [.lowSleep, .highStress],         callCount: 9,  hasCriticalPostCall: false, sleepHours: 4.5),
-        MemberRecord(shift: .a, readinessScore: 91, mood: .great,   flaggedConcerns: [],                               callCount: 3,  hasCriticalPostCall: false, sleepHours: 8.0),
-        MemberRecord(shift: .a, readinessScore: 34, mood: .terrible,flaggedConcerns: [.lowSleep, .criticalCall, .lowMood], callCount: 11, hasCriticalPostCall: true, sleepHours: 3.5),
+        MemberRecord(shift: .a, readinessScore: 82, mood: .good,    flaggedConcerns: [],                                   callCount: 4,  hasCriticalPostCall: false, sleepHours: 7.5, fieldMinutes: 210, trainingMinutes: 45),
+        MemberRecord(shift: .a, readinessScore: 74, mood: .okay,    flaggedConcerns: [.criticalCall],                      callCount: 7,  hasCriticalPostCall: true,  sleepHours: 6.5, fieldMinutes: 310, trainingMinutes: 0),
+        MemberRecord(shift: .a, readinessScore: 58, mood: .poor,    flaggedConcerns: [.lowSleep, .highStress],             callCount: 9,  hasCriticalPostCall: false, sleepHours: 4.5, fieldMinutes: 380, trainingMinutes: 20),
+        MemberRecord(shift: .a, readinessScore: 91, mood: .great,   flaggedConcerns: [],                                   callCount: 3,  hasCriticalPostCall: false, sleepHours: 8.0, fieldMinutes: 140, trainingMinutes: 60),
+        MemberRecord(shift: .a, readinessScore: 34, mood: .terrible,flaggedConcerns: [.lowSleep, .criticalCall, .lowMood], callCount: 11, hasCriticalPostCall: true,  sleepHours: 3.5, fieldMinutes: 420, trainingMinutes: 0),
         // B Shift
-        MemberRecord(shift: .b, readinessScore: 79, mood: .good,    flaggedConcerns: [],                               callCount: 5,  hasCriticalPostCall: false, sleepHours: 7.0),
-        MemberRecord(shift: .b, readinessScore: 85, mood: .great,   flaggedConcerns: [],                               callCount: 2,  hasCriticalPostCall: false, sleepHours: 8.5),
-        MemberRecord(shift: .b, readinessScore: 47, mood: .poor,    flaggedConcerns: [.missedMeal, .highStress],       callCount: 8,  hasCriticalPostCall: false, sleepHours: 5.5),
+        MemberRecord(shift: .b, readinessScore: 79, mood: .good,    flaggedConcerns: [],                                   callCount: 5,  hasCriticalPostCall: false, sleepHours: 7.0, fieldMinutes: 230, trainingMinutes: 30),
+        MemberRecord(shift: .b, readinessScore: 85, mood: .great,   flaggedConcerns: [],                                   callCount: 2,  hasCriticalPostCall: false, sleepHours: 8.5, fieldMinutes: 100, trainingMinutes: 75),
+        MemberRecord(shift: .b, readinessScore: 47, mood: .poor,    flaggedConcerns: [.missedMeal, .highStress],           callCount: 8,  hasCriticalPostCall: false, sleepHours: 5.5, fieldMinutes: 360, trainingMinutes: 0),
         // C Shift
-        MemberRecord(shift: .c, readinessScore: 68, mood: .okay,    flaggedConcerns: [.imsafeConcern],                 callCount: 6,  hasCriticalPostCall: false, sleepHours: 6.0),
-        MemberRecord(shift: .c, readinessScore: 88, mood: .great,   flaggedConcerns: [],                               callCount: 3,  hasCriticalPostCall: false, sleepHours: 8.0),
+        MemberRecord(shift: .c, readinessScore: 68, mood: .okay,    flaggedConcerns: [.imsafeConcern],                     callCount: 6,  hasCriticalPostCall: false, sleepHours: 6.0, fieldMinutes: 270, trainingMinutes: 45),
+        MemberRecord(shift: .c, readinessScore: 88, mood: .great,   flaggedConcerns: [],                                   callCount: 3,  hasCriticalPostCall: false, sleepHours: 8.0, fieldMinutes: 150, trainingMinutes: 90),
     ]
 
     static var totalPersonnel: Int { records.count }
@@ -151,6 +161,10 @@ enum SupervisorSampleData {
                 MoodDistItem(label: "Terrible", emoji: "😞", count: members.filter { $0.mood == .terrible }.count, color: AppColors.heavyRed),
             ]
 
+            let totalFieldMins    = members.map(\.fieldMinutes).reduce(0, +)
+            let totalTrainingMins = members.map(\.trainingMinutes).reduce(0, +)
+            let avgTaskMins       = (totalFieldMins + totalTrainingMins) / count
+
             return ShiftReadinessSummary(
                 shift: shift,
                 avgScore: avg,
@@ -164,6 +178,9 @@ enum SupervisorSampleData {
                 totalCalls: totalCalls,
                 highCallCount: highCalls,
                 criticalCallCount: critCalls,
+                totalFieldMinutes: totalFieldMins,
+                totalTrainingMinutes: totalTrainingMins,
+                avgTimeOnTaskMinutes: avgTaskMins,
                 flagBreakdown: flagBreakdown,
                 moodBreakdown: moodBreakdown
             )

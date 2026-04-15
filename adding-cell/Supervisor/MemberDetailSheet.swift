@@ -11,6 +11,7 @@ struct ShiftDetailSheet: View {
                 VStack(spacing: 20) {
                     headerCard
                     readinessBreakdownCard
+                    timeOnTaskCard
                     sleepCard
                     callLoadCard
                     flagsCard
@@ -109,6 +110,77 @@ struct ShiftDetailSheet: View {
             }
             .frame(height: 8)
         }
+    }
+
+    // MARK: - Time On Task Card
+
+    private var timeOnTaskCard: some View {
+        let fieldH = summary.totalFieldMinutes / 60
+        let fieldM = summary.totalFieldMinutes % 60
+        let trainH = summary.totalTrainingMinutes / 60
+        let trainM = summary.totalTrainingMinutes % 60
+        let totalH = summary.totalTimeOnTaskMinutes / 60
+        let totalM = summary.totalTimeOnTaskMinutes % 60
+        let avgH   = summary.avgTimeOnTaskMinutes / 60
+        let avgM   = summary.avgTimeOnTaskMinutes % 60
+
+        let fieldLabel = fieldH > 0 ? "\(fieldH)h \(fieldM)m" : "\(fieldM)m"
+        let trainLabel = trainH > 0 ? "\(trainH)h \(trainM)m" : "\(trainM)m"
+        let totalLabel = totalH > 0 ? "\(totalH)h \(totalM)m" : "\(totalM)m"
+        let avgLabel   = avgH   > 0 ? "\(avgH)h \(avgM)m"     : "\(avgM)m"
+
+        return VStack(alignment: .leading, spacing: 14) {
+            Label("Time on Task", systemImage: "timer")
+                .font(.headline).fontWeight(.bold)
+
+            HStack(spacing: 0) {
+                timeStatBox(label: "Field Time",    value: fieldLabel, color: AppColors.warningAmber)
+                Divider().frame(height: 44)
+                timeStatBox(label: "Training Time", value: trainLabel, color: AppColors.accent)
+                Divider().frame(height: 44)
+                timeStatBox(label: "Avg / Person",  value: avgLabel,   color: AppColors.positiveGreen)
+            }
+            .frame(maxWidth: .infinity)
+
+            // Visual split bar: field vs training
+            let total = max(1, summary.totalTimeOnTaskMinutes)
+            GeometryReader { geo in
+                HStack(spacing: 2) {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(AppColors.warningAmber)
+                        .frame(width: geo.size.width * CGFloat(summary.totalFieldMinutes) / CGFloat(total), height: 12)
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(AppColors.accent)
+                        .frame(width: geo.size.width * CGFloat(summary.totalTrainingMinutes) / CGFloat(total), height: 12)
+                }
+            }
+            .frame(height: 12)
+
+            HStack(spacing: 16) {
+                HStack(spacing: 5) {
+                    Circle().fill(AppColors.warningAmber).frame(width: 8, height: 8)
+                    Text("Field: \(fieldLabel)").font(.caption2).foregroundStyle(AppColors.subtleText)
+                }
+                HStack(spacing: 5) {
+                    Circle().fill(AppColors.accent).frame(width: 8, height: 8)
+                    Text("Training: \(trainLabel)").font(.caption2).foregroundStyle(AppColors.subtleText)
+                }
+                Spacer()
+                Text("Total: \(totalLabel)").font(.caption2).fontWeight(.semibold)
+                    .foregroundStyle(AppColors.primaryText)
+            }
+        }
+        .padding(16)
+        .background(AppColors.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func timeStatBox(label: String, value: String, color: Color) -> some View {
+        VStack(spacing: 4) {
+            Text(value).font(.subheadline).fontWeight(.bold).foregroundStyle(color)
+            Text(label).font(.caption2).foregroundStyle(AppColors.subtleText)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Sleep Card

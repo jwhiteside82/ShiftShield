@@ -61,31 +61,73 @@ struct TimeOnTaskCard: View {
 
     // MARK: - Field Time
     private var fieldTimeRow: some View {
-        let total = locationMgr.totalShiftFieldMinutes
-        let hours = total / 60
-        let mins  = total % 60
+        let fieldTotal = locationMgr.totalShiftFieldMinutes
+        let fieldH = fieldTotal / 60
+        let fieldM = fieldTotal % 60
         let penalty = locationMgr.fieldTimePenalty
+        let fieldLabel = fieldH > 0 ? "\(fieldH)h \(fieldM)m" : "\(fieldM)m"
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "car.side.fill")
+                    .font(.caption)
+                    .foregroundStyle(AppColors.subtleText)
+                Text("Field time: \(fieldLabel)")
+                    .font(.caption)
+                    .foregroundStyle(AppColors.subtleText)
+                Spacer()
+                if penalty > 0 {
+                    Text("−\(penalty) pts")
+                        .font(.caption2).fontWeight(.medium)
+                        .foregroundStyle(AppColors.warningAmber)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(AppColors.warningAmber.opacity(0.12))
+                        .clipShape(Capsule())
+                }
+            }
+            trainingTimeRow
+            totalTimeOnTaskRow
+        }
+    }
+
+    private var trainingTimeRow: some View {
+        let trainMins = locationMgr.totalTrainingMinutesToday
+        let trainH = trainMins / 60
+        let trainM = trainMins % 60
+        let label = trainH > 0 ? "\(trainH)h \(trainM)m" : "\(trainM)m"
         return HStack(spacing: 8) {
-            Image(systemName: "clock.arrow.2.circlepath")
+            Image(systemName: "book.fill")
                 .font(.caption)
                 .foregroundStyle(AppColors.subtleText)
-            Text(hours > 0 ? "Total field time: \(hours)h \(mins)m" : "Total field time: \(mins)m")
+            Text("Training time: \(label)")
                 .font(.caption)
                 .foregroundStyle(AppColors.subtleText)
             Spacer()
-            if penalty > 0 {
-                Text("−\(penalty) readiness pts")
+            if trainMins > 0 {
+                Text("+\(trainMins)m on task")
                     .font(.caption2).fontWeight(.medium)
-                    .foregroundStyle(AppColors.warningAmber)
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(AppColors.warningAmber.opacity(0.12))
-                    .clipShape(Capsule())
-            } else {
-                Text("No penalty")
-                    .font(.caption2)
                     .foregroundStyle(AppColors.positiveGreen)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(AppColors.positiveGreen.opacity(0.12))
+                    .clipShape(Capsule())
             }
         }
+    }
+
+    private var totalTimeOnTaskRow: some View {
+        let total = locationMgr.totalTimeOnTaskMinutes
+        let hours = total / 60
+        let mins  = total % 60
+        let label = hours > 0 ? "\(hours)h \(mins)m" : "\(mins)m"
+        return HStack(spacing: 8) {
+            Image(systemName: "clock.arrow.2.circlepath")
+                .font(.caption)
+                .foregroundStyle(AppColors.accent)
+            Text("Total time on task: \(label)")
+                .font(.caption).fontWeight(.semibold)
+                .foregroundStyle(AppColors.primaryText)
+            Spacer()
+        }
+        .padding(.top, 2)
     }
 
     // MARK: - Permission Banner
