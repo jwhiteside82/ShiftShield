@@ -60,8 +60,55 @@ final class NotificationManager: NSObject, ObservableObject, UNUserNotificationC
         }
     }
 
-    // MARK: - Shift Change Reminder
+    // MARK: - Supervisor Threshold Alert
 
+    /// Fires when an employee's adjusted readiness dips below the configured supervisor threshold.
+    func sendSupervisorThresholdAlert(score: Int, threshold: Int) {
+        guard authorizationStatus == .authorized else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "🚨 Supervisor Alert: Readiness Low"
+        content.body = "A crew member's readiness dropped to \(score)/100 (threshold \(threshold)). Consider a welfare check."
+        content.sound = .defaultCritical
+        content.categoryIdentifier = "SUPERVISOR_THRESHOLD"
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 0.5, repeats: false)
+        let request = UNNotificationRequest(
+            identifier: "supervisor_threshold_\(Date().timeIntervalSince1970)",
+            content: content, trigger: trigger
+        )
+        UNUserNotificationCenter.current().add(request) { err in
+            if let err = err { NSLog("[NotificationManager] Supervisor alert error: %@", err.localizedDescription) }
+        }
+    }
+
+    // MARK: - Check-On-Me Alert
+
+    /// Fires when an employee explicitly requests a welfare check from their supervisor.
+    func sendCheckOnMeAlert(reason: CheckOnMeReason, note: String?) {
+        guard authorizationStatus == .authorized else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "🆘 Check‑On‑Me Request"
+        content.subtitle = reason.rawValue
+        if let note = note, !note.isEmpty {
+            content.body = "Crew member needs a check: \(note)"
+        } else {
+            content.body = "A crew member requested a welfare check. Please reach out."
+        }
+        content.sound = .defaultCritical
+        content.interruptionLevel = .timeSensitive
+        content.categoryIdentifier = "CHECK_ON_ME"
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 0.5, repeats: false)
+        let request = UNNotificationRequest(
+            identifier: "check_on_me_\(Date().timeIntervalSince1970)",
+            content: content, trigger: trigger
+        )
+        UNUserNotificationCenter.current().add(request) { err in
+            if let err = err { NSLog("[NotificationManager] Check-on-me error: %@", err.localizedDescription) }
+        }
+    }
+
+    // MARK: - Shift Change Reminder
     /// Schedules a daily 0800 reminder for shift change.
     func scheduleShiftChangeReminder() {
         guard authorizationStatus == .authorized else { return }

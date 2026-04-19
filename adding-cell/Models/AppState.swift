@@ -32,6 +32,17 @@ class AppState: ObservableObject {
     @Published var watchHandoffEntries: [WatchHandoffEntry] = [] {
         didSet { saveWatchHandoffs() }
     }
+    @Published var stressEntries: [StressEntry] = [] {
+        didSet { saveStress() }
+    }
+    @Published var checkOnMeAlerts: [CheckOnMeAlert] = [] {
+        didSet { saveCheckOnMe() }
+    }
+
+    // Supervisor readiness alert threshold (pushes supervisor notification when readiness drops below this)
+    @Published var supervisorAlertThreshold: Int = UserDefaults.standard.object(forKey: "supervisor_alert_threshold") as? Int ?? 60 {
+        didSet { UserDefaults.standard.set(supervisorAlertThreshold, forKey: "supervisor_alert_threshold") }
+    }
 
     private let checkInsKey       = "wellness_checkins"
     private let readinessKey      = "readiness_entries"
@@ -40,6 +51,8 @@ class AppState: ObservableObject {
     private let postCallKey       = "post_call_checkins"
     private let mealLogsKey       = "meal_logs"
     private let watchHandoffsKey  = "watch_handoff_entries"
+    private let stressKey         = "stress_entries"
+    private let checkOnMeKey      = "check_on_me_alerts"
 
     init() {
         loadCheckIns()
@@ -49,6 +62,8 @@ class AppState: ObservableObject {
         loadPostCall()
         loadMealLogs()
         loadWatchHandoffs()
+        loadStress()
+        loadCheckOnMe()
     }
 
     // MARK: Check-Ins
@@ -79,6 +94,7 @@ class AppState: ObservableObject {
         if entry.readinessScore < 50 {
             NotificationManager.shared.sendLowReadinessAlert(score: entry.readinessScore)
         }
+        evaluateSupervisorAlert()
     }
 
     private func saveReadiness() {
@@ -142,6 +158,7 @@ class AppState: ObservableObject {
 
     func addPostCallCheckIn(_ entry: PostCallCheckIn) {
         postCallCheckIns.insert(entry, at: 0)
+        evaluateSupervisorAlert()
     }
 
     private func savePostCall() {
@@ -163,6 +180,7 @@ class AppState: ObservableObject {
 
     func addMealLog(_ entry: MealLog) {
         mealLogs.insert(entry, at: 0)
+        evaluateSupervisorAlert()
     }
 
     private func saveMealLogs() {
@@ -201,11 +219,86 @@ class AppState: ObservableObject {
         watchHandoffEntries = decoded
     }
 
+    // MARK: Stress Entries
+
+    func addStress(_ entry: StressEntry) {
+        stressEntries.insert(entry, at: 0)
+        // Re-check readiness against supervisor threshold after stress is added
+        evaluateSupervisorAlert()
+    }
+
+    private func saveStress() {
+        if let data = try? JSONEncoder().encode(stressEntries) {
+            UserDefaults.standard.set(data, forKey: stressKey)
+        }
+    }
+
+    private func loadStress() {
+        guard let data = UserDefaults.standard.data(forKey: stressKey),
+              let decoded = try? JSONDecoder().decode([StressEntry].self, from: data) else {
+            stressEntries = SampleData.stressEntries
+            return
+        }
+        stressEntries = decoded
+    }
+
+    // MARK: Check-On-Me Alerts
+
+    func sendCheckOnMe(reason: CheckOnMeReason, note: String?) {
+        let alert = CheckOnMeAlert(reason: reason, note: note)
+        checkOnMeAlerts.insert(alert, at: 0)
+        NotificationManager.shared.sendCheckOnMeAlert(reason: reason, note: note)
+    }
+
+    func acknowledgeCheckOnMe(_ id: UUID) {
+        if let idx = checkOnMeAlerts.firstIndex(where: { $0.id == id }) {
+            checkOnMeAlerts[idx].acknowledged = true
+        }
+    }
+
+    private func saveCheckOnMe() {
+        if let data = try? JSONEncoder().encode(checkOnMeAlerts) {
+            UserDefaults.standard.set(data, forKey: checkOnMeKey)
+        }
+    }
+
+    private func loadCheckOnMe() {
+        guard let data = UserDefaults.standard.data(forKey: checkOnMeKey),
+              let decoded = try? JSONDecoder().decode([CheckOnMeAlert].self, from: data) else {
+            checkOnMeAlerts = []
+            return
+        }
+        checkOnMeAlerts = decoded
+    }
+
+    // MARK: Supervisor Threshold
+
+    private var hasAlertedSupervisorToday = false
+    private var lastAlertDate: Date? = nil
+
+    func evaluateSupervisorAlert() {
+        let score = adjustedReadinessScore
+        let calendar = Calendar.current
+        if let last = lastAlertDate, calendar.isDateInToday(last) {
+            hasAlertedSupervisorToday = true
+        } else {
+            hasAlertedSupervisorToday = false
+        }
+        if score < supervisorAlertThreshold && !hasAlertedSupervisorToday {
+            NotificationManager.shared.sendSupervisorThresholdAlert(
+                score: score,
+                threshold: supervisorAlertThreshold
+            )
+            lastAlertDate = .now
+            hasAlertedSupervisorToday = true
+        }
+    }
+
     // MARK: Computed
 
     var latestReadiness: ReadinessEntry? { readinessEntries.first }
 
-    /// Total readiness penalty from today's post-call check-ins, meals, PCR time, and field time (capped at 45)
+    /// Total readiness penalty from today's post-call check-ins, meals, PCR time, field time, and stress (capped at 50)
     var shiftReadinessPenalty: Int {
         let calendar = Calendar.current
         let todayCheckIns = postCallCheckIns.filter { calendar.isDateInToday($0.date) }
@@ -213,11 +306,12 @@ class AppState: ObservableObject {
         let mealTotal = mealLogs.filter { calendar.isDateInToday($0.date) }
             .reduce(0) { $0 + $1.readinessPenalty }
         let locationPenalty = LocationManager.shared.fieldTimePenalty
-        return min(45, callTotal + mealTotal + locationPenalty)
+        let stressPenalty = latestStressPenalty
+        return min(50, callTotal + mealTotal + locationPenalty + stressPenalty)
     }
 
     /// Breakdown of penalty contributors for display
-    var penaltyBreakdown: (calls: Int, meals: Int, pcr: Int, fieldTime: Int) {
+    var penaltyBreakdown: (calls: Int, meals: Int, pcr: Int, fieldTime: Int, stress: Int) {
         let calendar = Calendar.current
         let todayCheckIns = postCallCheckIns.filter { calendar.isDateInToday($0.date) }
         let callOnly = todayCheckIns.reduce(0) { total, entry in
@@ -229,7 +323,21 @@ class AppState: ObservableObject {
         let mealTotal = mealLogs.filter { calendar.isDateInToday($0.date) }
             .reduce(0) { $0 + $1.readinessPenalty }
         let locationPenalty = LocationManager.shared.fieldTimePenalty
-        return (callOnly, mealTotal, pcrOnly, locationPenalty)
+        return (callOnly, mealTotal, pcrOnly, locationPenalty, latestStressPenalty)
+    }
+
+    /// Most recent stress penalty from today (or most recent entry overall if none today)
+    var latestStressPenalty: Int {
+        let calendar = Calendar.current
+        if let today = stressEntries.first(where: { calendar.isDateInToday($0.date) }) {
+            return today.readinessPenalty
+        }
+        return 0
+    }
+
+    var latestStressEntry: StressEntry? {
+        let calendar = Calendar.current
+        return stressEntries.first(where: { calendar.isDateInToday($0.date) }) ?? stressEntries.first
     }
 
     /// Baseline readiness score adjusted by today's call + nutrition + location load

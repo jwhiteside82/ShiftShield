@@ -2,6 +2,7 @@ import SwiftUI
 import Charts
 
 struct SupervisorDashboardView: View {
+    @EnvironmentObject private var state: AppState
     @State private var selectedShift: ShiftIdentifier? = nil
     @State private var selectedSummary: ShiftReadinessSummary? = nil
 
@@ -15,6 +16,7 @@ struct SupervisorDashboardView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     heroSection
+                    checkOnMeCard
                     shiftFilterRow
                     alertBanner
                     shiftExpandedCards
@@ -32,6 +34,69 @@ struct SupervisorDashboardView: View {
         .sheet(item: $selectedSummary) { summary in
             ShiftDetailSheet(summary: summary)
         }
+    }
+
+    // MARK: - Check-On-Me Alerts Card
+
+    @ViewBuilder
+    private var checkOnMeCard: some View {
+        let pending = state.checkOnMeAlerts.filter { !$0.acknowledged }
+        if !pending.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label("Check‑In Requests", systemImage: "hand.raised.fill")
+                        .font(.headline).fontWeight(.bold)
+                        .foregroundStyle(AppColors.heavyRed)
+                    Spacer()
+                    Text("\(pending.count) new")
+                        .font(.caption).fontWeight(.bold)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(AppColors.heavyRed)
+                        .foregroundStyle(.white)
+                        .clipShape(Capsule())
+                }
+                ForEach(pending.prefix(3)) { alert in
+                    checkOnMeRow(alert)
+                }
+            }
+            .padding(14)
+            .background(AppColors.heavyRed.opacity(0.08))
+            .overlay(RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(AppColors.heavyRed.opacity(0.35), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+        }
+    }
+
+    private func checkOnMeRow(_ alert: CheckOnMeAlert) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: alert.reason.icon)
+                .font(.title3)
+                .foregroundStyle(alert.reason.color)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(alert.reason.rawValue)
+                    .font(.subheadline).fontWeight(.semibold)
+                if let note = alert.note {
+                    Text(note).font(.caption).foregroundStyle(AppColors.subtleText)
+                        .lineLimit(2)
+                }
+                Text(alert.date, style: .relative)
+                    .font(.caption2).foregroundStyle(AppColors.subtleText)
+            }
+            Spacer()
+            Button {
+                state.acknowledgeCheckOnMe(alert.id)
+            } label: {
+                Text("Ack").font(.caption).fontWeight(.bold)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(AppColors.accent)
+                    .foregroundStyle(.white)
+                    .clipShape(Capsule())
+            }
+        }
+        .padding(10)
+        .background(AppColors.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 
     // MARK: - Hero

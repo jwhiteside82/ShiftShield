@@ -105,6 +105,9 @@ struct PostCallSectionView: View {
                     if breakdown.fieldTime > 0 {
                         penaltyChip(icon: "timer", label: "Field −\(breakdown.fieldTime)")
                     }
+                    if breakdown.stress > 0 {
+                        penaltyChip(icon: "brain.head.profile", label: "Stress −\(breakdown.stress)")
+                    }
                     Spacer()
                 }
             }

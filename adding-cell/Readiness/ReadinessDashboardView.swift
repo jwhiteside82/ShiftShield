@@ -6,12 +6,17 @@ struct ReadinessDashboardView: View {
     @State private var showLogSheet = false
     @State private var showPostCall = false
     @State private var showMealLog = false
+    @State private var showStressLog = false
+    @State private var showCheckOnMe = false
+    @State private var showThresholdSettings = false
 
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     adjustedScoreHero
+                    checkOnMeButton
+                    stressCard
                     timeOnTaskCard
                     if state.shiftReadinessPenalty > 0 {
                         callImpactCard
@@ -32,6 +37,9 @@ struct ReadinessDashboardView: View {
                         Button { showLogSheet = true } label: {
                             Label("Log Pre-Shift Readiness", systemImage: "moon.fill")
                         }
+                        Button { showStressLog = true } label: {
+                            Label("Log Personal Stress", systemImage: "brain.head.profile")
+                        }
                         Button { showPostCall = true } label: {
                             Label("Post-Call Check‑In", systemImage: "staroflife.fill")
                         }
@@ -41,6 +49,9 @@ struct ReadinessDashboardView: View {
                         Divider()
                         Button { anchorStation() } label: {
                             Label("Set Station Location", systemImage: "building.2.fill")
+                        }
+                        Button { showThresholdSettings = true } label: {
+                            Label("Supervisor Alert Threshold", systemImage: "slider.horizontal.3")
                         }
                     } label: {
                         Image(systemName: "plus.circle.fill")
@@ -58,6 +69,15 @@ struct ReadinessDashboardView: View {
             .sheet(isPresented: $showMealLog) {
                 MealLogSheet(isPresented: $showMealLog).environmentObject(state)
             }
+            .sheet(isPresented: $showStressLog) {
+                StressCheckInSheet(isPresented: $showStressLog).environmentObject(state)
+            }
+            .sheet(isPresented: $showCheckOnMe) {
+                CheckOnMeSheet(isPresented: $showCheckOnMe).environmentObject(state)
+            }
+            .sheet(isPresented: $showThresholdSettings) {
+                SupervisorThresholdSheet(isPresented: $showThresholdSettings).environmentObject(state)
+            }
             .onAppear {
                 locationMgr.startTracking()
             }
@@ -66,6 +86,77 @@ struct ReadinessDashboardView: View {
 
     private func anchorStation() {
         locationMgr.anchorStationLocation()
+    }
+
+    // MARK: - Check-On-Me SOS button
+
+    private var checkOnMeButton: some View {
+        Button { showCheckOnMe = true } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle().fill(AppColors.heavyRed.opacity(0.18)).frame(width: 44, height: 44)
+                    Image(systemName: "hand.raised.fill")
+                        .foregroundStyle(AppColors.heavyRed)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Need a Check-In?")
+                        .font(.subheadline).fontWeight(.bold)
+                        .foregroundStyle(AppColors.primaryText)
+                    Text("Tap to alert your supervisor")
+                        .font(.caption).foregroundStyle(AppColors.subtleText)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption).foregroundStyle(AppColors.subtleText)
+            }
+            .padding(14)
+            .background(AppColors.cardBackground)
+            .overlay(RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(AppColors.heavyRed.opacity(0.3), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Stress Card
+
+    @ViewBuilder
+    private var stressCard: some View {
+        let entry = state.latestStressEntry
+        Button { showStressLog = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "brain.head.profile")
+                    .font(.title2)
+                    .foregroundStyle(entry?.levelColor ?? AppColors.accent)
+                    .frame(width: 40)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Personal Stress")
+                        .font(.caption).fontWeight(.semibold)
+                        .foregroundStyle(AppColors.subtleText)
+                    if let entry = entry, Calendar.current.isDateInToday(entry.date) {
+                        HStack(spacing: 6) {
+                            Text(entry.levelLabel)
+                                .font(.headline).fontWeight(.bold)
+                                .foregroundStyle(entry.levelColor)
+                            if entry.readinessPenalty > 0 {
+                                Text("· −\(entry.readinessPenalty) pts")
+                                    .font(.caption2).foregroundStyle(AppColors.subtleText)
+                            }
+                        }
+                    } else {
+                        Text("Tap to log").font(.headline).fontWeight(.semibold)
+                            .foregroundStyle(AppColors.primaryText)
+                    }
+                }
+                Spacer()
+                Image(systemName: "plus.circle.fill")
+                    .font(.title3).foregroundStyle(AppColors.accent)
+            }
+            .padding(14)
+            .background(AppColors.cardBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Adjusted Hero
