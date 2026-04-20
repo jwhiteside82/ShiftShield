@@ -15,6 +15,7 @@
 		093265A27B303C10CCE21BF8 /* QuickResourcesSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7773FD112BDEB0E93B5B905F /* QuickResourcesSectionView.swift */; };
 		0936C726C4BD3018BB45B0C0 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3366775F50F9702BB30E515 /* OnboardingView.swift */; };
 		0C6D4780AEB10337E0CDB7D0 /* PreShiftChecklistCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411E2E59879F51B12795D955 /* PreShiftChecklistCard.swift */; };
+		134B0DF7AD07C12E8B9B271F /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BB151E958FAB7B3D6261AC /* HealthKitManager.swift */; };
 		134F88CCC07339AF253E50C7 /* PostCallModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB192A503109B53A96B6058B /* PostCallModels.swift */; };
 		136980D8E3910E64BA87B9AA /* NapLogSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A069E7DAC244D7EC8DE008BD /* NapLogSheet.swift */; };
 		13B5ADF1136445C43BECF23C /* PeerSupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ADDDE39C1D5B56E54C366E6 /* PeerSupportView.swift */; };
@@ -26,6 +27,7 @@
 		34248BDD92B4C65B63BCC846 /* ReadinessModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68987A825DBCDCF69B448990 /* ReadinessModels.swift */; };
 		34EE712F998FF3A926003BF9 /* WeeklyTrendCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD2FE98A9AA9FBA607B7FF77 /* WeeklyTrendCardView.swift */; };
 		383D5011C2C2ABC7B6677EBB /* RoadClosureSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4855B802CACD4273EFF76626 /* RoadClosureSheet.swift */; };
+		3AD3B1B7FE6FA400CD7BDE54 /* SleepImportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE970E888FE5F95B98B03DA1 /* SleepImportSheet.swift */; };
 		3B0936A9D5F10F0D63A9D2B7 /* SupervisorModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E69912673C0D1DC65A1A50 /* SupervisorModels.swift */; };
 		3B457545FBEF205E00AAC279 /* WatchHandoffEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB687C25EED996A1FF458DD1 /* WatchHandoffEntry.swift */; };
 		40A1AFC5344DC18DE4FA0129 /* TrainingPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A7988C75CAECE54241A143 /* TrainingPlaceholderView.swift */; };
@@ -178,6 +180,7 @@
 		C759017F23018BB253D6BC83 /* RoadClosureModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoadClosureModels.swift; sourceTree = "<group>"; };
 		CAC0164E214AB4AA1352700E /* DataExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataExportView.swift; sourceTree = "<group>"; };
 		CD2FE98A9AA9FBA607B7FF77 /* WeeklyTrendCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyTrendCardView.swift; sourceTree = "<group>"; };
+		CE970E888FE5F95B98B03DA1 /* SleepImportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepImportSheet.swift; sourceTree = "<group>"; };
 		D5C455BFB6E55138D7B67873 /* StressModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StressModels.swift; sourceTree = "<group>"; };
 		D8E69912673C0D1DC65A1A50 /* SupervisorModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupervisorModels.swift; sourceTree = "<group>"; };
 		DAEE2B03F57FA85AEF5E3759 /* ReadinessDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessDashboardView.swift; sourceTree = "<group>"; };
@@ -185,6 +188,7 @@
 		E5F70EAD1C6464B08981215A /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		EB192A503109B53A96B6058B /* PostCallModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCallModels.swift; sourceTree = "<group>"; };
 		EF1A79E0203AA8BAB4D88F8C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F0BB151E958FAB7B3D6261AC /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitManager.swift; sourceTree = "<group>"; };
 		F69BD629C4D45DFC5869BECC /* WatchConnectivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchConnectivity.swift; sourceTree = "<group>"; };
 		F98680BCEB9E089740C4284A /* ShiftShieldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftShieldApp.swift; sourceTree = "<group>"; };
 		F9A89CB49D74C549F13561C0 /* SleepFatigueCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepFatigueCardView.swift; sourceTree = "<group>"; };
@@ -264,6 +268,7 @@
 				A069E7DAC244D7EC8DE008BD /* NapLogSheet.swift */,
 				DAEE2B03F57FA85AEF5E3759 /* ReadinessDashboardView.swift */,
 				868A140C123890E2A0E1BA53 /* ReadinessLogSheet.swift */,
+				CE970E888FE5F95B98B03DA1 /* SleepImportSheet.swift */,
 				B9D796DBB880808ED389B6D9 /* StressCheckInSheet.swift */,
 				703010C7C9725E52F1EE2808 /* Components */,
 			);
@@ -274,6 +279,7 @@
 			isa = PBXGroup;
 			children = (
 				8B19C9F4971B7B237496580C /* AppState.swift */,
+				F0BB151E958FAB7B3D6261AC /* HealthKitManager.swift */,
 				8664DE92B1A59EFBEC499AAA /* IMSAFEModels.swift */,
 				2592706C9A35A74433BFFE6C /* LocationManager.swift */,
 				92DE00F47BF79F86293656E5 /* NapModels.swift */,
@@ -505,6 +511,7 @@
 				628EF31419128F5F14D72415 /* EAPView.swift in Sources */,
 				26DF30F3F31DC1B2BAC26370 /* HabitInsightsView.swift in Sources */,
 				1711EA592F905327359814AA /* HandoffDashboardView.swift in Sources */,
+				134B0DF7AD07C12E8B9B271F /* HealthKitManager.swift in Sources */,
 				EBC2650D6D1E9B0255A21C79 /* HeroCardView.swift in Sources */,
 				CDA25C20F807C9CE3A93B950 /* IMSAFEModels.swift in Sources */,
 				2C71C3E84243C882AEF83F01 /* IMSAFEView.swift in Sources */,
@@ -544,6 +551,7 @@
 				FC4E0D009FBEACE3BF2FA63D /* ShiftSetupSheet.swift in Sources */,
 				80AA165E3653DE623168E05C /* ShiftShieldApp.swift in Sources */,
 				74086DB84AFA12DC80F6CCA6 /* SleepFatigueCardView.swift in Sources */,
+				3AD3B1B7FE6FA400CD7BDE54 /* SleepImportSheet.swift in Sources */,
 				A79D28E9791D544322152FD9 /* StressCheckInSheet.swift in Sources */,
 				02C3A1BA7DFFC72928112063 /* StressModels.swift in Sources */,
 				D6B64C296F59CBBB2F9A8071 /* SubstanceResourcesView.swift in Sources */,

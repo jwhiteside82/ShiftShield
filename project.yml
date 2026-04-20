@@ -29,8 +29,12 @@ targets:
         com.apple.developer.weatherkit: true
         com.apple.security.application-groups:
           - group.com.example.addingcell
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access:
+          - health-records
     capabilities:
       WeatherKit: {}
+      Healthkit: {}
     dependencies:
       - target: ShiftShieldWatch
         embed: true
@@ -50,6 +54,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSMicrophoneUsageDescription: "ShiftShield needs microphone access to record voice handoff notes."
         NSSpeechRecognitionUsageDescription: "ShiftShield uses speech recognition to transcribe your voice into handoff notes."
+        NSHealthShareUsageDescription: "ShiftShield reads your Apple Watch sleep data to pre-fill your pre-shift readiness log and track fatigue trends."
         NSLocationWhenInUseUsageDescription: "ShiftShield uses your location to show the local weather forecast on your shift handoff dashboard."
         NSUserNotificationsUsageDescription: "ShiftShield sends alerts when your readiness score is low and daily shift change reminders at 0800."
         LSRequiresIPhoneOS: true

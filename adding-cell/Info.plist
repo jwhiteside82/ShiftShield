@@ -26,6 +26,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>ShiftShield reads your Apple Watch sleep data to pre-fill your pre-shift readiness log and track fatigue trends.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>ShiftShield uses your location to show the local weather forecast on your shift handoff dashboard.</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -10,6 +10,7 @@ struct ReadinessDashboardView: View {
     @State private var showCheckOnMe = false
     @State private var showThresholdSettings = false
     @State private var showNapLog = false
+    @State private var showSleepImport = false
 
     var body: some View {
         NavigationStack {
@@ -85,6 +86,14 @@ struct ReadinessDashboardView: View {
             }
             .sheet(isPresented: $showNapLog) {
                 NapLogSheet(isPresented: $showNapLog).environmentObject(state)
+            }
+            .sheet(isPresented: $showSleepImport) {
+                SleepImportSheet(isPresented: $showSleepImport) { summary in
+                    // Open the readiness log pre-filled — handled inside ReadinessLogSheet
+                    showLogSheet = true
+                    // Store the pending import so ReadinessLogSheet can pick it up
+                    AppState.shared.pendingSleepImport = summary
+                }
             }
             .onAppear {
                 locationMgr.startTracking()
@@ -274,7 +283,9 @@ struct ReadinessDashboardView: View {
     // MARK: - Sleep / Fatigue Card
 
     private var sleepFatigueCard: some View {
-        SleepFatigueCardView(entries: Array(state.readinessEntries.prefix(7)))
+        SleepFatigueCardView(entries: Array(state.readinessEntries.prefix(7))) {
+            showSleepImport = true
+        }
     }
 
     // MARK: - Pre-Shift Checklist

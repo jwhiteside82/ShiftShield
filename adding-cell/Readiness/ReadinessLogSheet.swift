@@ -11,6 +11,8 @@ struct ReadinessLogSheet: View {
     @State private var priorInjury = false
     @State private var notes = ""
     @State private var saved = false
+    @State private var showSleepImport = false
+    @State private var importedSleepLabel: String? = nil
 
     private var projectedScore: Int {
         let entry = ReadinessEntry(sleepHours: sleepHours, fatigueLevel: Int(fatigueLevel),
@@ -24,6 +26,7 @@ struct ReadinessLogSheet: View {
             ScrollView {
                 VStack(spacing: 24) {
                     scorePreview
+                    watchImportBanner
                     sleepSlider
                     fatigueSlider
                     stressSlider
@@ -46,6 +49,69 @@ struct ReadinessLogSheet: View {
                 }
             }
             .overlay { if saved { savedOverlay } }
+            .sheet(isPresented: $showSleepImport) {
+                SleepImportSheet(isPresented: $showSleepImport) { summary in
+                    applyImport(summary)
+                }
+            }
+            .onAppear {
+                if let pending = state.pendingSleepImport {
+                    applyImport(pending)
+                    state.pendingSleepImport = nil
+                }
+            }
+        }
+    }
+
+    // MARK: - Watch Import Banner
+
+    private var watchImportBanner: some View {
+        Button { showSleepImport = true } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().fill(AppColors.accent.opacity(0.12)).frame(width: 40, height: 40)
+                    Image(systemName: "applewatch")
+                        .font(.system(size: 18))
+                        .foregroundStyle(AppColors.accent)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    if let label = importedSleepLabel {
+                        Text("Sleep imported ✓")
+                            .font(.subheadline).fontWeight(.semibold)
+                            .foregroundStyle(AppColors.positiveGreen)
+                        Text(label).font(.caption).foregroundStyle(AppColors.subtleText)
+                    } else {
+                        Text("Import from Apple Watch")
+                            .font(.subheadline).fontWeight(.semibold)
+                            .foregroundStyle(AppColors.primaryText)
+                        Text("Auto-fill sleep & fatigue from Health")
+                            .font(.caption).foregroundStyle(AppColors.subtleText)
+                    }
+                }
+                Spacer()
+                Image(systemName: importedSleepLabel != nil ? "checkmark.circle.fill" : "chevron.right")
+                    .font(.subheadline)
+                    .foregroundStyle(importedSleepLabel != nil ? AppColors.positiveGreen : AppColors.subtleText)
+            }
+            .padding(14)
+            .background(AppColors.cardBackground)
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(importedSleepLabel != nil ? AppColors.positiveGreen.opacity(0.4) : Color.clear, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Import Action
+
+    private func applyImport(_ summary: NightlySleepSummary) {
+        withAnimation {
+            sleepHours = min(max(summary.totalSleepHours, 2), 12)
+            fatigueLevel = Double(summary.suggestedFatigueLevel)
+            let f = DateFormatter(); f.dateFormat = "EEE, MMM d"
+            importedSleepLabel = "\(String(format: "%.1f", summary.totalSleepHours))h · \(f.string(from: summary.date)) · \(summary.sourceDevice)"
         }
     }
 

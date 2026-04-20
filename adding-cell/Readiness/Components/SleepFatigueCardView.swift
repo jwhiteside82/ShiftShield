@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SleepFatigueCardView: View {
     let entries: [ReadinessEntry]
+    var onImportTapped: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -18,6 +19,8 @@ struct SleepFatigueCardView: View {
             }
             sleepBars
             legend
+            Divider()
+            watchSyncRow
         }
         .padding(18)
         .background(AppColors.cardBackground)
@@ -80,5 +83,25 @@ struct SleepFatigueCardView: View {
             Circle().fill(color).frame(width: 7, height: 7)
             Text(label).font(.caption2).foregroundStyle(AppColors.subtleText)
         }
+    }
+
+    private var watchSyncRow: some View {
+        Button {
+            onImportTapped?()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "applewatch")
+                    .font(.subheadline)
+                    .foregroundStyle(AppColors.accent)
+                Text("Import from Apple Watch")
+                    .font(.caption).fontWeight(.semibold)
+                    .foregroundStyle(AppColors.accent)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption2)
+                    .foregroundStyle(AppColors.subtleText)
+            }
+        }
+        .buttonStyle(.plain)
     }
 }

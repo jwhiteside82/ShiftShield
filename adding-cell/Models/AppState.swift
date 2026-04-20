@@ -42,6 +42,9 @@ class AppState: ObservableObject {
         didSet { saveNaps() }
     }
 
+    // Pending sleep import from HealthKit (consumed by ReadinessLogSheet on appear)
+    var pendingSleepImport: NightlySleepSummary?
+
     // Supervisor readiness alert threshold (pushes supervisor notification when readiness drops below this)
     @Published var supervisorAlertThreshold: Int = UserDefaults.standard.object(forKey: "supervisor_alert_threshold") as? Int ?? 60 {
         didSet { UserDefaults.standard.set(supervisorAlertThreshold, forKey: "supervisor_alert_threshold") }
