@@ -7,6 +7,8 @@ struct HandoffDashboardView: View {
     @State private var showVoiceNote = false
     @State private var showShiftSetup = false
     @State private var showLeadershipNote = false
+    @State private var showRoadClosure = false
+    @State private var showAlternateRoute = false
     @State private var handoffs: [HandoffEntry] = HandoffSampleData.entries
     @State private var leadershipNotes: [LeadershipNote] = LeadershipNoteSampleData.notes
 
@@ -17,6 +19,7 @@ struct HandoffDashboardView: View {
                     shiftBanner
                     WeatherCard()
                     leadershipNotesCard
+                    roadClosureCard
                     watchHandoffBanner
                     crewStatusCard
                     handoffList
@@ -45,6 +48,14 @@ struct HandoffDashboardView: View {
                 LeadershipNoteSheet(isPresented: $showLeadershipNote) { note in
                     withAnimation { leadershipNotes.insert(note, at: 0) }
                 }
+            }
+            .sheet(isPresented: $showRoadClosure) {
+                RoadClosureSheet(isPresented: $showRoadClosure) { closure in
+                    RoadClosureStore.shared.add(closure)
+                }
+            }
+            .sheet(isPresented: $showAlternateRoute) {
+                AlternateRouteSheet(isPresented: $showAlternateRoute)
             }
         }
     }
@@ -84,6 +95,15 @@ struct HandoffDashboardView: View {
                 }
             }
         }
+    }
+
+    // MARK: - Road Closure Card
+
+    private var roadClosureCard: some View {
+        RoadClosureCard(
+            onAddTapped: { showRoadClosure = true },
+            onRouteTapped: { showAlternateRoute = true }
+        )
     }
 
     // MARK: - Watch Handoff Banner
