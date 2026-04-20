@@ -15,6 +15,10 @@ struct ResourceDetailView: View {
             SelfAssessmentsListView()
         case "Substance Support":
             SubstanceResourcesView()
+        case "Butler County EAP":
+            EAPView()
+        case "Butler County Peer Support":
+            PeerSupportView()
         default:
             GenericResourceDetailView(resource: resource)
         }

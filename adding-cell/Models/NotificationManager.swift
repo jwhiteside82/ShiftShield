@@ -108,6 +108,30 @@ final class NotificationManager: NSObject, ObservableObject, UNUserNotificationC
         }
     }
 
+    // MARK: - Peer Support Alert
+
+    /// Fires when an employee requests help from a specific peer support member.
+    func sendPeerSupportAlert(memberName: String) {
+        guard authorizationStatus == .authorized else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "🤝 Peer Support Request"
+        content.subtitle = "Requested: \(memberName)"
+        content.body = "A crew member is seeking peer support. Please reach out when you can."
+        content.sound = .defaultCritical
+        content.interruptionLevel = .timeSensitive
+        content.categoryIdentifier = "PEER_SUPPORT"
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 0.5, repeats: false)
+        let request = UNNotificationRequest(
+            identifier: "peer_support_\(Date().timeIntervalSince1970)",
+            content: content,
+            trigger: trigger
+        )
+        UNUserNotificationCenter.current().add(request) { err in
+            if let err = err { NSLog("[NotificationManager] Peer support alert error: %@", err.localizedDescription) }
+        }
+    }
+
     // MARK: - Shift Change Reminder
     /// Schedules a daily 0800 reminder for shift change.
     func scheduleShiftChangeReminder() {

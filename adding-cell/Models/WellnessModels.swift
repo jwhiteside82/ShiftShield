@@ -134,6 +134,26 @@ struct FinancialResource: Identifiable {
     let icon: String
 }
 
+// MARK: - EAP Resource
+
+struct EAPDetail {
+    let organization: String
+    let description: String
+    let phone: String
+    let website: String?
+    let hours: String
+    let services: [String]
+}
+
+// MARK: - Peer Support Member
+
+struct PeerSupportMember: Identifiable {
+    let id = UUID()
+    let name: String
+    let role: String?
+    let phone: String
+}
+
 // MARK: - Resource Category (extended)
 
 enum ResourceCategory: String, CaseIterable, Identifiable {
@@ -402,6 +422,66 @@ enum SampleData {
                 techniques: []
             )
         ),
+        WellnessResource(
+            icon: "building.2.crop.circle.fill",
+            title: "Butler County EAP",
+            subtitle: "Employee Assistance Program — confidential counseling & support",
+            color: "BlueCalm",
+            detail: ResourceDetail(
+                description: "Butler County Employee Assistance Program provides confidential counseling, referral services, and support for employees and their families.",
+                phone: nil,
+                website: nil,
+                email: nil,
+                techniques: []
+            )
+        ),
+        WellnessResource(
+            icon: "person.3.fill",
+            title: "Butler County Peer Support",
+            subtitle: "Trained peer supporters ready to listen — confidential & voluntary",
+            color: "WarningAmber",
+            detail: ResourceDetail(
+                description: "Butler County Peer Support Team offers confidential, voluntary peer support for first responders dealing with job-related or personal stress.",
+                phone: nil,
+                website: nil,
+                email: nil,
+                techniques: []
+            )
+        ),
+    ]
+
+    // MARK: Butler County EAP
+
+    static let butlerCountyEAP = EAPDetail(
+        organization: "Butler County EAP",
+        description: "The Butler County Employee Assistance Program (EAP) provides free, confidential short-term counseling, crisis intervention, referral services, and follow-up for employees and household family members. All services are strictly confidential and do not affect your employment.",
+        phone: "1-800-432-7995",
+        website: "https://www.butlercountyks.org",
+        hours: "24/7 Crisis Line · Business hours: Mon–Fri 8 AM – 5 PM",
+        services: [
+            "Short-term confidential counseling (up to 6 sessions)",
+            "Mental health & substance abuse referrals",
+            "Work-related stress & burnout support",
+            "Family and relationship counseling",
+            "Critical incident stress debriefing",
+            "Financial & legal consultation referrals",
+        ]
+    )
+
+    // MARK: Butler County Peer Support Members
+
+    static let peerSupportMembers: [PeerSupportMember] = [
+        PeerSupportMember(name: "Stuart Funk",        role: "Peer Support Coordinator",           phone: "620-382-5866"),
+        PeerSupportMember(name: "Nathan Sturchio",    role: "Asst. Peer Support Coordinator",     phone: "316-323-9539"),
+        PeerSupportMember(name: "Rachel Barker",      role: nil,                                  phone: "316-821-8789"),
+        PeerSupportMember(name: "Raven McIntosh",     role: nil,                                  phone: "316-390-7135"),
+        PeerSupportMember(name: "Kathy Miller",       role: nil,                                  phone: "316-323-4128"),
+        PeerSupportMember(name: "Brice Denton",       role: nil,                                  phone: "316-203-0179"),
+        PeerSupportMember(name: "J.D. Smith",         role: "Advisor",                            phone: "620-222-2719"),
+        PeerSupportMember(name: "Fabian Coker",       role: nil,                                  phone: "316-807-1134"),
+        PeerSupportMember(name: "Vanessa Daniels",    role: nil,                                  phone: "316-866-9019"),
+        PeerSupportMember(name: "Philip Mathiowetz",  role: nil,                                  phone: "612-867-5969"),
+        PeerSupportMember(name: "Patrick Neises",     role: nil,                                  phone: "316-308-2222"),
     ]
 
     // MARK: Therapist Directories
