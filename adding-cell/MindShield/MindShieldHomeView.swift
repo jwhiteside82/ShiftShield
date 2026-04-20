@@ -7,6 +7,7 @@ struct MindShieldHomeView: View {
     @State private var showMoodTracking = false
     @State private var showPostCall = false
     @State private var showMealLog = false
+    @State private var showExport = false
 
     var body: some View {
         NavigationStack {
@@ -35,6 +36,15 @@ struct MindShieldHomeView: View {
             .background(AppColors.surfaceBackground.ignoresSafeArea())
             .navigationTitle("MindShield")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showExport = true
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.body)
+                            .foregroundStyle(AppColors.accent)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button { showPostCall = true } label: {
@@ -70,6 +80,9 @@ struct MindShieldHomeView: View {
             }
             .sheet(isPresented: $showIMSAFE) {
                 IMSAFEView(isPresented: $showIMSAFE).environmentObject(state)
+            }
+            .sheet(isPresented: $showExport) {
+                DataExportView().environmentObject(state)
             }
             .navigationDestination(isPresented: $showMoodTracking) {
                 MoodTrackingView().environmentObject(state)

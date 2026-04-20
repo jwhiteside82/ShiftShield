@@ -4,6 +4,7 @@ import SwiftUI
 
 struct ResourceDetailView: View {
     let resource: WellnessResource
+    @EnvironmentObject private var state: AppState
 
     var body: some View {
         switch resource.title {
@@ -19,6 +20,12 @@ struct ResourceDetailView: View {
             EAPView()
         case "Butler County Peer Support":
             PeerSupportView()
+        case "CBT Techniques":
+            CBTView()
+        case "Habit & Mood Insights":
+            HabitInsightsView().environmentObject(state)
+        case "Wellness Trends":
+            WellnessTrendsView().environmentObject(state)
         default:
             GenericResourceDetailView(resource: resource)
         }

@@ -274,6 +274,67 @@ enum SampleData {
             icon: "wind",
             durationLabel: "~1 min"
         ),
+        AnxietyTechnique(
+            title: "Body Scan Meditation",
+            steps: [
+                "Sit or lie down comfortably. Close your eyes and take three slow breaths.",
+                "Starting at the top of your head, slowly move attention downward through your body.",
+                "Notice any tension, tightness, or discomfort without trying to fix it — just observe.",
+                "As you exhale, imagine releasing that tension like steam leaving a valve.",
+                "Move through: scalp → jaw → shoulders → chest → arms → abdomen → legs → feet.",
+                "Finish with three slow full-body breaths and gently open your eyes."
+            ],
+            icon: "person.fill",
+            durationLabel: "~10 min"
+        ),
+        AnxietyTechnique(
+            title: "Mindfulness Breath Anchor",
+            steps: [
+                "Find a comfortable position. You don't need to close your eyes.",
+                "Bring your attention to the sensation of breathing — air entering, the pause, air leaving.",
+                "When your mind wanders (it will), gently return focus to the breath without judgment.",
+                "Label distractions briefly: 'thinking,' 'planning,' 'memory,' then return to breathing.",
+                "Practice for 5–10 minutes. The goal is not silence — it's noticing and returning."
+            ],
+            icon: "wind",
+            durationLabel: "~5–10 min"
+        ),
+        AnxietyTechnique(
+            title: "Loving-Kindness Meditation (Metta)",
+            steps: [
+                "Sit quietly and bring to mind someone you care about deeply.",
+                "Silently repeat: 'May you be safe. May you be healthy. May you be happy. May you live with ease.'",
+                "Now extend the same phrases to yourself: 'May I be safe. May I be healthy...'",
+                "Gradually extend to colleagues, strangers, and even difficult people in your life.",
+                "Repeat for 5–10 minutes. Research shows this reduces burnout and emotional exhaustion in caregiving roles."
+            ],
+            icon: "heart.fill",
+            durationLabel: "~10 min"
+        ),
+        AnxietyTechnique(
+            title: "Noting Meditation",
+            steps: [
+                "Sit comfortably and close your eyes. Focus on the breath as your anchor.",
+                "When a thought, emotion, or sensation arises, 'note' it with a single word: 'planning,' 'fear,' 'pain,' 'anger.'",
+                "Return to the breath after noting. Don't follow the thought — just label and release.",
+                "This practice builds metacognitive awareness: you learn to observe your mind without being controlled by it.",
+                "Practice 10–15 minutes, especially helpful after high-stress calls."
+            ],
+            icon: "pencil.circle.fill",
+            durationLabel: "~10–15 min"
+        ),
+        AnxietyTechnique(
+            title: "Walking Meditation",
+            steps: [
+                "Walk slowly in a quiet space — even a short hallway works.",
+                "Bring full attention to the physical sensation of each step: heel, arch, toe.",
+                "Match your breathing to your steps: inhale for 4 steps, exhale for 4 steps.",
+                "When your mind wanders, gently return to the sensation of walking.",
+                "This is especially useful when sitting still feels impossible — a common experience after adrenaline-heavy calls."
+            ],
+            icon: "figure.walk",
+            durationLabel: "~5–10 min"
+        ),
     ]
 
     // MARK: Resources
@@ -446,6 +507,36 @@ enum SampleData {
                 website: nil,
                 email: nil,
                 techniques: []
+            )
+        ),
+        WellnessResource(
+            icon: "brain",
+            title: "CBT Techniques",
+            subtitle: "Cognitive behavioral tools to reshape unhelpful thought patterns",
+            color: "IndigoVibe",
+            detail: ResourceDetail(
+                description: "Evidence-based cognitive behavioral therapy techniques adapted for first responders — including cognitive restructuring, thought defusion, and a guided thought diary.",
+                phone: nil, website: nil, email: nil, techniques: []
+            )
+        ),
+        WellnessResource(
+            icon: "chart.dots.scatter",
+            title: "Habit & Mood Insights",
+            subtitle: "See how sleep, hydration & calls shape your emotional patterns",
+            color: "PurpleVibe",
+            detail: ResourceDetail(
+                description: "Personalized insights generated from your own logged data showing how your habits correlate with your mood and resilience.",
+                phone: nil, website: nil, email: nil, techniques: []
+            )
+        ),
+        WellnessResource(
+            icon: "chart.line.uptrend.xyaxis",
+            title: "Wellness Trends",
+            subtitle: "Trend-based insights and how to improve mental & physical wellness",
+            color: "PositiveGreen",
+            detail: ResourceDetail(
+                description: "Deep-dive trend analysis of your sleep, mood, and readiness data with personalized recommendations to improve mental and physical wellness.",
+                phone: nil, website: nil, email: nil, techniques: []
             )
         ),
     ]

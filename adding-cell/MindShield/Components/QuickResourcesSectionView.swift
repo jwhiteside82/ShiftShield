@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct QuickResourcesSectionView: View {
+    @EnvironmentObject private var state: AppState
     private let resources = SampleData.resources
     @State private var selectedResource: WellnessResource?
 
@@ -24,6 +25,7 @@ struct QuickResourcesSectionView: View {
         }
         .sheet(item: $selectedResource) { res in
             ResourceDetailView(resource: res)
+                .environmentObject(state)
         }
     }
 
