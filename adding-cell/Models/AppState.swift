@@ -38,6 +38,9 @@ class AppState: ObservableObject {
     @Published var checkOnMeAlerts: [CheckOnMeAlert] = [] {
         didSet { saveCheckOnMe() }
     }
+    @Published var napEntries: [NapEntry] = [] {
+        didSet { saveNaps() }
+    }
 
     // Supervisor readiness alert threshold (pushes supervisor notification when readiness drops below this)
     @Published var supervisorAlertThreshold: Int = UserDefaults.standard.object(forKey: "supervisor_alert_threshold") as? Int ?? 60 {
@@ -53,6 +56,7 @@ class AppState: ObservableObject {
     private let watchHandoffsKey  = "watch_handoff_entries"
     private let stressKey         = "stress_entries"
     private let checkOnMeKey      = "check_on_me_alerts"
+    private let napKey            = "nap_entries"
 
     init() {
         loadCheckIns()
@@ -64,6 +68,7 @@ class AppState: ObservableObject {
         loadWatchHandoffs()
         loadStress()
         loadCheckOnMe()
+        loadNaps()
     }
 
     // MARK: Check-Ins
@@ -271,6 +276,28 @@ class AppState: ObservableObject {
         checkOnMeAlerts = decoded
     }
 
+    // MARK: Nap Entries
+
+    func addNap(_ entry: NapEntry) {
+        napEntries.insert(entry, at: 0)
+        evaluateSupervisorAlert()
+    }
+
+    private func saveNaps() {
+        if let data = try? JSONEncoder().encode(napEntries) {
+            UserDefaults.standard.set(data, forKey: napKey)
+        }
+    }
+
+    private func loadNaps() {
+        guard let data = UserDefaults.standard.data(forKey: napKey),
+              let decoded = try? JSONDecoder().decode([NapEntry].self, from: data) else {
+            napEntries = []
+            return
+        }
+        napEntries = decoded
+    }
+
     // MARK: Supervisor Threshold
 
     private var hasAlertedSupervisorToday = false
@@ -340,10 +367,23 @@ class AppState: ObservableObject {
         return stressEntries.first(where: { calendar.isDateInToday($0.date) }) ?? stressEntries.first
     }
 
-    /// Baseline readiness score adjusted by today's call + nutrition + location load
+    /// Baseline readiness score adjusted by today's call + nutrition + location load + nap bonus
     var adjustedReadinessScore: Int {
         let base = latestReadiness?.readinessScore ?? 70
-        return max(0, base - shiftReadinessPenalty)
+        return max(0, min(100, base - shiftReadinessPenalty + todayNapBonus))
+    }
+
+    /// Sum of readiness bonuses from naps taken today
+    var todayNapBonus: Int {
+        let calendar = Calendar.current
+        return napEntries
+            .filter { calendar.isDateInToday($0.date) }
+            .reduce(0) { $0 + $1.readinessBonus }
+    }
+
+    /// Most recent nap entry today if any
+    var latestNapToday: NapEntry? {
+        napEntries.first { Calendar.current.isDateInToday($0.date) }
     }
 
     var todayMissedMealCount: Int {

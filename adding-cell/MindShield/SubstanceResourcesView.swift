@@ -206,14 +206,26 @@ struct SubstanceResourcesView: View {
     // MARK: - Crisis Row
 
     private var crisisRow: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "phone.badge.plus.fill")
-                .font(.footnote)
-                .foregroundStyle(AppColors.heavyRed)
-            Text("If you or someone you know is in immediate danger, call **911**. For 24/7 confidential substance crisis support, call SAMHSA at **1-800-662-4357** (free, confidential, nationwide).")
-                .font(.footnote)
-                .foregroundStyle(AppColors.subtleText)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "phone.badge.plus.fill")
+                    .font(.footnote)
+                    .foregroundStyle(AppColors.heavyRed)
+                Text("If you or someone you know is in immediate danger, call 911. For 24/7 confidential substance crisis support:")
+                    .font(.footnote)
+                    .foregroundStyle(AppColors.subtleText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 16) {
+                if let url = URL(string: "tel://18006624357") {
+                    Link(destination: url) {
+                        Label("SAMHSA: 1-800-662-4357", systemImage: "phone.fill")
+                            .font(.caption).fontWeight(.semibold)
+                            .foregroundStyle(AppColors.heavyRed)
+                    }
+                }
+            }
+            .padding(.leading, 24)
         }
         .padding(14)
         .background(AppColors.heavyRed.opacity(0.08))

@@ -237,11 +237,30 @@ struct TherapistDirectoryView: View {
     }
 
     private var crisisFootnote: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "phone.badge.plus.fill").font(.footnote).foregroundStyle(AppColors.heavyRed)
-            Text("If you are in immediate crisis, call **988** (Suicide & Crisis Lifeline) or **Safe Call Now: 1-206-459-3020** (24/7 confidential for first responders).")
-                .font(.footnote).foregroundStyle(AppColors.subtleText)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "phone.badge.plus.fill").font(.footnote).foregroundStyle(AppColors.heavyRed)
+                Text("If you are in immediate crisis, please call one of these confidential first-responder lines:")
+                    .font(.footnote).foregroundStyle(AppColors.subtleText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                if let url988 = URL(string: "tel://988") {
+                    Link(destination: url988) {
+                        Label("988 — Suicide & Crisis Lifeline", systemImage: "phone.fill")
+                            .font(.caption).fontWeight(.semibold)
+                            .foregroundStyle(AppColors.heavyRed)
+                    }
+                }
+                if let urlSafe = URL(string: "tel://12064593020") {
+                    Link(destination: urlSafe) {
+                        Label("Safe Call Now: 1-206-459-3020 (24/7)", systemImage: "phone.fill")
+                            .font(.caption).fontWeight(.semibold)
+                            .foregroundStyle(AppColors.heavyRed)
+                    }
+                }
+            }
+            .padding(.leading, 24)
         }
         .padding(14)
         .background(AppColors.heavyRed.opacity(0.08))

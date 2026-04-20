@@ -9,6 +9,7 @@ struct ReadinessDashboardView: View {
     @State private var showStressLog = false
     @State private var showCheckOnMe = false
     @State private var showThresholdSettings = false
+    @State private var showNapLog = false
 
     var body: some View {
         NavigationStack {
@@ -17,6 +18,7 @@ struct ReadinessDashboardView: View {
                     adjustedScoreHero
                     checkOnMeButton
                     stressCard
+                    napCard
                     timeOnTaskCard
                     if state.shiftReadinessPenalty > 0 {
                         callImpactCard
@@ -45,6 +47,9 @@ struct ReadinessDashboardView: View {
                         }
                         Button { showMealLog = true } label: {
                             Label("Log Meal / Missed Meal", systemImage: "fork.knife")
+                        }
+                        Button { showNapLog = true } label: {
+                            Label("Log Nap", systemImage: "bed.double.fill")
                         }
                         Divider()
                         Button { anchorStation() } label: {
@@ -77,6 +82,9 @@ struct ReadinessDashboardView: View {
             }
             .sheet(isPresented: $showThresholdSettings) {
                 SupervisorThresholdSheet(isPresented: $showThresholdSettings).environmentObject(state)
+            }
+            .sheet(isPresented: $showNapLog) {
+                NapLogSheet(isPresented: $showNapLog).environmentObject(state)
             }
             .onAppear {
                 locationMgr.startTracking()
@@ -113,6 +121,47 @@ struct ReadinessDashboardView: View {
             .background(AppColors.cardBackground)
             .overlay(RoundedRectangle(cornerRadius: 14)
                 .strokeBorder(AppColors.heavyRed.opacity(0.3), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Nap Card
+
+    @ViewBuilder
+    private var napCard: some View {
+        let nap = state.latestNapToday
+        let bonus = state.todayNapBonus
+        Button { showNapLog = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "bed.double.fill")
+                    .font(.title2)
+                    .foregroundStyle(bonus > 0 ? AppColors.positiveGreen : AppColors.subtleText)
+                    .frame(width: 40)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Nap Recovery")
+                        .font(.caption).fontWeight(.semibold)
+                        .foregroundStyle(AppColors.subtleText)
+                    if let nap = nap {
+                        HStack(spacing: 6) {
+                            Text(nap.durationLabel)
+                                .font(.headline).fontWeight(.bold)
+                                .foregroundStyle(AppColors.positiveGreen)
+                            Text("· +\(bonus) pts")
+                                .font(.caption2).foregroundStyle(AppColors.subtleText)
+                        }
+                    } else {
+                        Text("Log a nap to boost readiness")
+                            .font(.headline).fontWeight(.semibold)
+                            .foregroundStyle(AppColors.primaryText)
+                    }
+                }
+                Spacer()
+                Image(systemName: "plus.circle.fill")
+                    .font(.title3).foregroundStyle(AppColors.accent)
+            }
+            .padding(14)
+            .background(AppColors.cardBackground)
             .clipShape(RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
