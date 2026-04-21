@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "569612B0553C1B6726DD1A74"
-               BuildableName = "adding-cell.app"
-               BlueprintName = "adding-cell"
-               ReferencedContainer = "container:adding-cell.xcodeproj">
+               BlueprintIdentifier = "532005ADE8E815220216D74B"
+               BuildableName = "ShiftShield.app"
+               BlueprintName = "ShiftShield"
+               ReferencedContainer = "container:ShiftShield.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -32,10 +32,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "569612B0553C1B6726DD1A74"
-            BuildableName = "adding-cell.app"
-            BlueprintName = "adding-cell"
-            ReferencedContainer = "container:adding-cell.xcodeproj">
+            BlueprintIdentifier = "532005ADE8E815220216D74B"
+            BuildableName = "ShiftShield.app"
+            BlueprintName = "ShiftShield"
+            ReferencedContainer = "container:ShiftShield.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -55,10 +55,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "569612B0553C1B6726DD1A74"
-            BuildableName = "adding-cell.app"
-            BlueprintName = "adding-cell"
-            ReferencedContainer = "container:adding-cell.xcodeproj">
+            BlueprintIdentifier = "532005ADE8E815220216D74B"
+            BuildableName = "ShiftShield.app"
+            BlueprintName = "ShiftShield"
+            ReferencedContainer = "container:ShiftShield.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -74,10 +74,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "569612B0553C1B6726DD1A74"
-            BuildableName = "adding-cell.app"
-            BlueprintName = "adding-cell"
-            ReferencedContainer = "container:adding-cell.xcodeproj">
+            BlueprintIdentifier = "532005ADE8E815220216D74B"
+            BuildableName = "ShiftShield.app"
+            BlueprintName = "ShiftShield"
+            ReferencedContainer = "container:ShiftShield.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "63B0944EF2FFCEF87D643144"
+               BlueprintIdentifier = "E4591C654F637BFC7337E025"
                BuildableName = "ShiftShieldWatch.app"
                BlueprintName = "ShiftShieldWatch"
-               ReferencedContainer = "container:adding-cell.xcodeproj">
+               ReferencedContainer = "container:ShiftShield.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -32,10 +32,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "63B0944EF2FFCEF87D643144"
+            BlueprintIdentifier = "E4591C654F637BFC7337E025"
             BuildableName = "ShiftShieldWatch.app"
             BlueprintName = "ShiftShieldWatch"
-            ReferencedContainer = "container:adding-cell.xcodeproj">
+            ReferencedContainer = "container:ShiftShield.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -55,10 +55,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "63B0944EF2FFCEF87D643144"
+            BlueprintIdentifier = "E4591C654F637BFC7337E025"
             BuildableName = "ShiftShieldWatch.app"
             BlueprintName = "ShiftShieldWatch"
-            ReferencedContainer = "container:adding-cell.xcodeproj">
+            ReferencedContainer = "container:ShiftShield.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -74,10 +74,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "63B0944EF2FFCEF87D643144"
+            BlueprintIdentifier = "E4591C654F637BFC7337E025"
             BuildableName = "ShiftShieldWatch.app"
             BlueprintName = "ShiftShieldWatch"
-            ReferencedContainer = "container:adding-cell.xcodeproj">
+            ReferencedContainer = "container:ShiftShield.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

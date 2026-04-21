@@ -103,6 +103,7 @@ class AppState: ObservableObject {
             NotificationManager.shared.sendLowReadinessAlert(score: entry.readinessScore)
         }
         evaluateSupervisorAlert()
+        PhoneConnectivityManager.shared.pushContext()
     }
 
     private func saveReadiness() {
@@ -210,6 +211,7 @@ class AppState: ObservableObject {
 
     func addHandoffEntry(_ entry: WatchHandoffEntry) {
         watchHandoffEntries.insert(entry, at: 0)
+        PhoneConnectivityManager.shared.pushContext()
     }
 
     private func saveWatchHandoffs() {
