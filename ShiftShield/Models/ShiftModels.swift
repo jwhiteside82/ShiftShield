@@ -10,11 +10,58 @@ enum ShiftIdentifier: String, CaseIterable, Identifiable, Codable {
     var label: String { "\(rawValue) Shift" }
     var color: Color {
         switch self {
-        case .a: return Color(red: 0.18, green: 0.83, blue: 0.75)
-        case .b: return Color(red: 0.55, green: 0.60, blue: 1.00)
-        case .c: return Color(red: 1.00, green: 0.72, blue: 0.30)
+        case .a: return Color(red: 0.90, green: 0.22, blue: 0.22) // Red
+        case .b: return Color(red: 0.25, green: 0.45, blue: 0.95) // Blue
+        case .c: return Color(red: 0.18, green: 0.72, blue: 0.35) // Green
         }
     }
+}
+
+// MARK: - Berkeley Shift Schedule (11-day repeating pattern starting Jan 1, 2025)
+
+enum BerkeleyShiftSchedule {
+    // Pattern: A,B,A,C,A,C,B,C,B,A,B then repeat
+    private static let pattern: [ShiftIdentifier] = [.a,.b,.a,.c,.a,.c,.b,.c,.b,.a,.b]
+    private static let anchor: Date = {
+        var comps = DateComponents(); comps.year = 2025; comps.month = 1; comps.day = 1
+        return Calendar.current.date(from: comps)!
+    }()
+
+    static func shift(for date: Date) -> ShiftIdentifier {
+        let cal = Calendar.current
+        let anchorDay = cal.startOfDay(for: anchor)
+        let targetDay = cal.startOfDay(for: date)
+        let diff = cal.dateComponents([.day], from: anchorDay, to: targetDay).day ?? 0
+        let idx = ((diff % pattern.count) + pattern.count) % pattern.count
+        return pattern[idx]
+    }
+
+    /// All dates in current month that belong to a given shift
+    static func dates(for shift: ShiftIdentifier, in month: Date = .now) -> [Date] {
+        let cal = Calendar.current
+        guard let range = cal.range(of: .day, in: .month, for: month),
+              let firstDay = cal.date(from: cal.dateComponents([.year, .month], from: month)) else { return [] }
+        return range.compactMap { day -> Date? in
+            guard let date = cal.date(byAdding: .day, value: day - 1, to: firstDay) else { return nil }
+            return self.shift(for: date) == shift ? date : nil
+        }
+    }
+}
+
+// MARK: - Extra Shift
+
+struct ExtraShift: Identifiable, Codable {
+    let id: UUID
+    let date: Date
+    let hours: Double
+    let note: String
+
+    init(id: UUID = UUID(), date: Date, hours: Double = 12, note: String = "") {
+        self.id = id; self.date = date; self.hours = hours; self.note = note
+    }
+
+    /// Readiness penalty for working an extra shift (0–20 pts based on length)
+    var readinessPenalty: Int { Int(min(20, hours * 1.5)) }
 }
 
 // MARK: - Crew Roster
@@ -116,7 +163,13 @@ enum CrewRoster {
 class ShiftConfig: ObservableObject {
     static let shared = ShiftConfig()
     private let key = "shift_config"
+    private let extraShiftsKey = "extra_shifts"
 
+    /// The employee's assigned shift (A/B/C)
+    @Published var myShift: ShiftIdentifier = .a {
+        didSet { save() }
+    }
+    /// The shift currently active for the displayed handoff context
     @Published var shift: ShiftIdentifier = .a {
         didSet { save() }
     }
@@ -126,16 +179,38 @@ class ShiftConfig: ObservableObject {
     @Published var selectedCrewIds: [UUID] = [] {
         didSet { save() }
     }
+    @Published var extraShifts: [ExtraShift] = [] {
+        didSet { saveExtra() }
+    }
 
     var selectedCrew: [CrewRosterMember] {
         selectedCrewIds.compactMap { id in CrewRoster.all.first { $0.id == id } }
     }
 
-    init() { load() }
+    /// All scheduled shift dates for this month (from Berkeley pattern)
+    var myShiftDates: [Date] { BerkeleyShiftSchedule.dates(for: myShift) }
+
+    /// Extra shift penalty for today's extra shifts
+    var todayExtraPenalty: Int {
+        let cal = Calendar.current
+        return extraShifts.filter { cal.isDateInToday($0.date) }
+            .reduce(0) { $0 + $1.readinessPenalty }
+    }
+
+    /// Whether today is a scheduled 36-hour shift (3 or more consecutive scheduled shift days)
+    var isTodayLongShift: Bool {
+        extraShifts.first { Calendar.current.isDateInToday($0.date) && $0.hours >= 36 } != nil
+    }
+
+    init() { load(); loadExtra() }
+
+    func addExtraShift(_ shift: ExtraShift) { extraShifts.append(shift) }
+    func removeExtraShift(_ id: UUID) { extraShifts.removeAll { $0.id == id } }
 
     private func save() {
         let data: [String: Any] = [
             "shift": shift.rawValue,
+            "myShift": myShift.rawValue,
             "truck": truckNumber,
             "crew": selectedCrewIds.map(\.uuidString)
         ]
@@ -144,10 +219,24 @@ class ShiftConfig: ObservableObject {
 
     private func load() {
         guard let data = UserDefaults.standard.dictionary(forKey: key) else { return }
+        if let s = data["myShift"] as? String, let sv = ShiftIdentifier(rawValue: s) { myShift = sv }
         if let s = data["shift"] as? String, let sv = ShiftIdentifier(rawValue: s) { shift = sv }
+        else { shift = myShift }
         if let t = data["truck"] as? String { truckNumber = t }
         if let ids = data["crew"] as? [String] {
             selectedCrewIds = ids.compactMap { UUID(uuidString: $0) }
         }
+    }
+
+    private func saveExtra() {
+        if let data = try? JSONEncoder().encode(extraShifts) {
+            UserDefaults.standard.set(data, forKey: extraShiftsKey)
+        }
+    }
+
+    private func loadExtra() {
+        guard let data = UserDefaults.standard.data(forKey: extraShiftsKey),
+              let decoded = try? JSONDecoder().decode([ExtraShift].self, from: data) else { return }
+        extraShifts = decoded
     }
 }

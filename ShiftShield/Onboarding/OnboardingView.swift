@@ -104,6 +104,13 @@ let agencyOptions: [AgencyOption] = [
         subtitle: "Correctional Facilities",
         accentColor: Color(red: 0.65, green: 0.60, blue: 0.50),
         roles: ["Corrections Officer", "Leadership", "Administration", "Peer Support"]
+    ),
+    AgencyOption(
+        icon: "airplane",
+        title: "Air Medical",
+        subtitle: "Flight EMS / Air Medical Transport",
+        accentColor: Color(red: 0.45, green: 0.25, blue: 0.95),
+        roles: ["Paramedic", "Paramedic/RN", "RN", "Pilot", "Leadership", "Administration"]
     )
 ]
 
@@ -117,8 +124,9 @@ struct OnboardingView: View {
     @State private var currentPage = 0
     @State private var step: OnboardingStep = .carousel
     @State private var selectedAgency: AgencyOption? = nil
+    @State private var selectedRole: String = ""
 
-    enum OnboardingStep { case carousel, agencyPick, rolePick }
+    enum OnboardingStep { case carousel, agencyPick, rolePick, shiftPick, profileSetup }
 
     var body: some View {
         ZStack {
@@ -141,10 +149,34 @@ struct OnboardingView: View {
                     RolePickView(agency: agency, onBack: {
                         withAnimation(.spring(response: 0.45)) { step = .agencyPick }
                     }, onComplete: { role in
-                        onboardingAgencyType = agency.title
-                        onboardingRole = role
-                        AppState.shared.agencyType = agency.title
-                        AppState.shared.specificRole = role
+                        selectedRole = role
+                        withAnimation(.spring(response: 0.45)) { step = .shiftPick }
+                    })
+                    .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                            removal: .move(edge: .leading).combined(with: .opacity)))
+                }
+            case .shiftPick:
+                if let agency = selectedAgency {
+                    ShiftPickView(agency: agency, onBack: {
+                        withAnimation(.spring(response: 0.45)) { step = .rolePick }
+                    }, onComplete: { shift in
+                        ShiftConfig.shared.myShift = shift
+                        ShiftConfig.shared.shift = shift
+                        withAnimation(.spring(response: 0.45)) { step = .profileSetup }
+                    })
+                    .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                            removal: .move(edge: .leading).combined(with: .opacity)))
+                }
+            case .profileSetup:
+                if let agency = selectedAgency {
+                    ProfileSetupView(agency: agency, onBack: {
+                        withAnimation(.spring(response: 0.45)) { step = .shiftPick }
+                    }, onComplete: { age in
+                        onboardingAgencyType = selectedAgency?.title ?? ""
+                        onboardingRole = selectedRole
+                        AppState.shared.agencyType = selectedAgency?.title ?? ""
+                        AppState.shared.specificRole = selectedRole
+                        AppState.shared.employeeAge = age
                         withAnimation(.spring(response: 0.5)) { hasCompletedOnboarding = true }
                     })
                     .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -514,6 +546,10 @@ private struct RolePickView: View {
         case "Leadership":             return "star.fill"
         case "Administration":         return "building.columns.fill"
         case "Peer Support":           return "person.2.fill"
+        case "Paramedic":              return "cross.case.fill"
+        case "Paramedic/RN":           return "staroflife.fill"
+        case "RN":                     return "heart.fill"
+        case "Pilot":                  return "airplane"
         default:                       return "person.fill"
         }
     }
@@ -528,6 +564,10 @@ private struct RolePickView: View {
         case "Leadership":             return "Crew oversight, anonymous wellness trends"
         case "Administration":         return "Agency-wide analytics & deployment"
         case "Peer Support":           return "Crew support & resource routing"
+        case "Paramedic":              return "Flight medic, patient care & air transport"
+        case "Paramedic/RN":           return "Dual-licensed flight clinician"
+        case "RN":                     return "Flight nurse, critical care transport"
+        case "Pilot":                  return "Aircraft operations & crew coordination"
         default:                       return ""
         }
     }
@@ -576,5 +616,210 @@ private struct RoleCard: View {
             )
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Shift Pick View
+
+private struct ShiftPickView: View {
+    let agency: AgencyOption
+    let onBack: () -> Void
+    let onComplete: (ShiftIdentifier) -> Void
+    @State private var selected: ShiftIdentifier? = nil
+
+    private let bg1 = Color(red: 0.04, green: 0.09, blue: 0.16)
+    private let bg2 = Color(red: 0.05, green: 0.18, blue: 0.25)
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [bg1, bg2], startPoint: .topLeading, endPoint: .bottomTrailing)
+                .ignoresSafeArea()
+            Circle().fill(agency.accentColor.opacity(0.10))
+                .frame(width: 300, height: 300).blur(radius: 50).offset(x: -80, y: -200)
+
+            VStack(spacing: 0) {
+                headerBlock.padding(.top, 56).padding(.bottom, 28)
+                shiftCards.padding(.horizontal, 24)
+                schedulePreview.padding(.horizontal, 24).padding(.top, 16)
+                Spacer()
+                continueButton.padding(.horizontal, 24).padding(.bottom, 44)
+            }
+        }
+    }
+
+    private var headerBlock: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Button(action: onBack) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold))
+                        Text("Back").font(.system(size: 15, weight: .medium))
+                    }.foregroundStyle(agency.accentColor)
+                }
+                Spacer()
+            }.padding(.horizontal, 24)
+            Text("YOUR SHIFT").font(.system(size: 11, weight: .bold, design: .rounded)).tracking(2.5).foregroundStyle(agency.accentColor)
+            Text("Which shift are you on?").font(.system(size: 32, weight: .bold, design: .rounded)).foregroundStyle(.white)
+            Text("We'll use the Berkeley schedule to\nhighlight your shift days on the calendar.")
+                .font(.system(size: 15)).foregroundStyle(.white.opacity(0.60)).multilineTextAlignment(.center)
+        }
+    }
+
+    private var shiftCards: some View {
+        VStack(spacing: 10) {
+            ForEach(ShiftIdentifier.allCases) { shift in
+                shiftCard(shift)
+            }
+        }
+    }
+
+    private func shiftCard(_ shift: ShiftIdentifier) -> some View {
+        let isSelected = selected == shift
+        let nextDate = BerkeleyShiftSchedule.dates(for: shift).first ?? .now
+        let fmt = DateFormatter(); fmt.dateFormat = "MMM d"
+        return Button { withAnimation(.spring(response: 0.3)) { selected = shift } } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle().fill(shift.color.opacity(isSelected ? 0.35 : 0.15)).frame(width: 46, height: 46)
+                    Text(shift.rawValue).font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(shift.color)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(shift.label).font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+                    Text("Next: \(fmt.string(from: nextDate))").font(.system(size: 12)).foregroundStyle(.white.opacity(0.55))
+                }
+                Spacer()
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20)).foregroundStyle(isSelected ? shift.color : .white.opacity(0.25))
+            }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(isSelected ? shift.color.opacity(0.12) : Color.white.opacity(0.05))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(isSelected ? shift.color.opacity(0.60) : Color.white.opacity(0.10), lineWidth: 1.5))
+            )
+        }.buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var schedulePreview: some View {
+        if let s = selected {
+            let dates = BerkeleyShiftSchedule.dates(for: s).prefix(5)
+            let fmt = DateFormatter(); fmt.dateFormat = "EEE, MMM d"
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Upcoming shifts this month").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.60))
+                ForEach(Array(dates), id: \.self) { d in
+                    HStack(spacing: 8) {
+                        Circle().fill(s.color).frame(width: 6, height: 6)
+                        Text(fmt.string(from: d)).font(.system(size: 13)).foregroundStyle(.white.opacity(0.80))
+                    }
+                }
+            }
+            .padding(14)
+            .background(.white.opacity(0.05))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+    }
+
+    private var continueButton: some View {
+        Button { if let s = selected { onComplete(s) } } label: {
+            HStack(spacing: 8) {
+                Text("Continue").font(.system(size: 17, weight: .semibold))
+                Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold))
+            }
+            .foregroundStyle(Color(red: 0.04, green: 0.09, blue: 0.16))
+            .frame(maxWidth: .infinity).padding(.vertical, 17)
+            .background(selected != nil ? (selected?.color ?? agency.accentColor) : agency.accentColor.opacity(0.4))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .opacity(selected == nil ? 0.5 : 1.0)
+        .animation(.spring(response: 0.3), value: selected?.id)
+        .disabled(selected == nil)
+    }
+}
+
+// MARK: - Profile Setup View (Age)
+
+private struct ProfileSetupView: View {
+    let agency: AgencyOption
+    let onBack: () -> Void
+    let onComplete: (Int) -> Void
+    @State private var age: Double = 32
+
+    private let bg1 = Color(red: 0.04, green: 0.09, blue: 0.16)
+    private let bg2 = Color(red: 0.05, green: 0.18, blue: 0.25)
+
+    private var ageFatigueNote: String {
+        let a = Int(age)
+        if a < 30 { return "Younger responders recover faster but may underestimate fatigue cues." }
+        if a < 45 { return "Peak operational readiness range. Fatigue scores calibrated to shift length." }
+        if a < 55 { return "Recovery time increases slightly. Sleep quality weighs more in your score." }
+        return "Extended shifts carry higher fatigue risk. Extra rest bonuses applied to your score."
+    }
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [bg1, bg2], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea()
+            Circle().fill(agency.accentColor.opacity(0.10)).frame(width: 300, height: 300).blur(radius: 50).offset(x: 80, y: -200)
+
+            VStack(spacing: 0) {
+                VStack(spacing: 8) {
+                    HStack {
+                        Button(action: onBack) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold))
+                                Text("Back").font(.system(size: 15, weight: .medium))
+                            }.foregroundStyle(agency.accentColor)
+                        }
+                        Spacer()
+                    }.padding(.horizontal, 24)
+                    Text("YOUR PROFILE").font(.system(size: 11, weight: .bold, design: .rounded)).tracking(2.5).foregroundStyle(agency.accentColor)
+                    Text("One more thing").font(.system(size: 32, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                    Text("Your age helps ShiftShield calibrate\nfatigue and readiness scores accurately.")
+                        .font(.system(size: 15)).foregroundStyle(.white.opacity(0.60)).multilineTextAlignment(.center)
+                }
+                .padding(.top, 56).padding(.bottom, 40)
+
+                VStack(spacing: 20) {
+                    ZStack {
+                        Circle().fill(agency.accentColor.opacity(0.12)).frame(width: 120, height: 120)
+                        VStack(spacing: 2) {
+                            Text("\(Int(age))").font(.system(size: 48, weight: .black, design: .rounded)).foregroundStyle(agency.accentColor)
+                            Text("years old").font(.system(size: 13)).foregroundStyle(.white.opacity(0.60))
+                        }
+                    }
+                    Slider(value: $age, in: 18...70, step: 1).tint(agency.accentColor).padding(.horizontal, 40)
+                    HStack {
+                        Text("18").font(.caption).foregroundStyle(.white.opacity(0.40))
+                        Spacer()
+                        Text("70").font(.caption).foregroundStyle(.white.opacity(0.40))
+                    }.padding(.horizontal, 44)
+                }
+                .padding(.horizontal, 24)
+
+                Text(ageFatigueNote)
+                    .font(.system(size: 13)).foregroundStyle(.white.opacity(0.55))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32).padding(.top, 20)
+                    .padding(16)
+                    .background(.white.opacity(0.05))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .padding(.horizontal, 24).padding(.top, 16)
+
+                Spacer()
+
+                Button { onComplete(Int(age)) } label: {
+                    HStack(spacing: 8) {
+                        Text("Enter ShiftShield").font(.system(size: 17, weight: .semibold))
+                        Image(systemName: "chevron.right.2").font(.system(size: 14, weight: .bold))
+                    }
+                    .foregroundStyle(Color(red: 0.04, green: 0.09, blue: 0.16))
+                    .frame(maxWidth: .infinity).padding(.vertical, 17)
+                    .background(agency.accentColor)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .padding(.horizontal, 24).padding(.bottom, 44)
+            }
+        }
     }
 }

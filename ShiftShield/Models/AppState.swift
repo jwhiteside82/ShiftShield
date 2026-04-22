@@ -11,6 +11,16 @@ class AppState: ObservableObject {
     @Published var agencyType: String = UserDefaults.standard.string(forKey: "onboardingAgencyType") ?? ""
     @Published var specificRole: String = UserDefaults.standard.string(forKey: "onboardingRole") ?? ""
 
+    // Employee age for fatigue/readiness calibration
+    @Published var employeeAge: Int = UserDefaults.standard.object(forKey: "employee_age") as? Int ?? 32 {
+        didSet { UserDefaults.standard.set(employeeAge, forKey: "employee_age") }
+    }
+
+    // Sleep interruptions for 36-hr shift prompt
+    @Published var sleepInterruptions: Int = UserDefaults.standard.object(forKey: "sleep_interruptions") as? Int ?? 0 {
+        didSet { UserDefaults.standard.set(sleepInterruptions, forKey: "sleep_interruptions") }
+    }
+
     @Published var checkIns: [WellnessCheckIn] = [] {
         didSet { save() }
     }
@@ -41,6 +51,11 @@ class AppState: ObservableObject {
     @Published var napEntries: [NapEntry] = [] {
         didSet { saveNaps() }
     }
+    @Published var handoffNotes: [HandoffEntry] = [] {
+        didSet { saveHandoffs() }
+    }
+
+    private let handoffNotesKey = "handoff_notes"
 
     // Pending sleep import from HealthKit (consumed by ReadinessLogSheet on appear)
     var pendingSleepImport: NightlySleepSummary?
@@ -339,7 +354,20 @@ class AppState: ObservableObject {
             .reduce(0) { $0 + $1.readinessPenalty }
         let locationPenalty = LocationManager.shared.fieldTimePenalty
         let stressPenalty = latestStressPenalty
-        return min(50, callTotal + mealTotal + locationPenalty + stressPenalty)
+        let extraPenalty = ShiftConfig.shared.todayExtraPenalty
+        let interruptPenalty = min(20, sleepInterruptions * 4) // 4 pts per interruption, max 20
+        return min(60, callTotal + mealTotal + locationPenalty + stressPenalty + extraPenalty + interruptPenalty)
+    }
+
+    /// Age-based readiness modifier: older responders get additional fatigue weighting
+    var ageFatigueModifier: Int {
+        switch employeeAge {
+        case ..<30: return 0
+        case 30..<45: return 0
+        case 45..<55: return -3
+        case 55..<60: return -6
+        default: return -10
+        }
     }
 
     /// Breakdown of penalty contributors for display
@@ -372,10 +400,10 @@ class AppState: ObservableObject {
         return stressEntries.first(where: { calendar.isDateInToday($0.date) }) ?? stressEntries.first
     }
 
-    /// Baseline readiness score adjusted by today's call + nutrition + location load + nap bonus
+    /// Baseline readiness score adjusted by today's call + nutrition + location load + nap bonus + age modifier
     var adjustedReadinessScore: Int {
         let base = latestReadiness?.readinessScore ?? 70
-        return max(0, min(100, base - shiftReadinessPenalty + todayNapBonus))
+        return max(0, min(100, base - shiftReadinessPenalty + todayNapBonus + ageFatigueModifier))
     }
 
     /// Sum of readiness bonuses from naps taken today

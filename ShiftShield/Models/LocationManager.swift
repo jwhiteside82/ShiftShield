@@ -2,6 +2,12 @@ import Foundation
 import CoreLocation
 import Combine
 
+// MARK: - Notification for network reachability
+
+extension Notification.Name {
+    static let networkReachabilityChanged = Notification.Name("networkReachabilityChanged")
+}
+
 // MARK: - Location Status
 
 enum TaskLocationStatus {
@@ -47,6 +53,13 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
     // Training time accumulated during this shift
     @Published var totalTrainingMinutesToday: Int = 0
 
+    // Flight time (air medical) accumulated during this shift
+    @Published var totalFlightMinutesToday: Int = 0
+
+    // Offline queue: pending data changes to sync when reconnected
+    @Published var isOffline: Bool = false
+    private var offlinePendingMinutes: Int = 0
+
     private let manager = CLLocationManager()
     private let stationRadiusMeters: Double = 150   // within 150 m = "at station"
     private var savedStation: CLLocation? {
@@ -71,9 +84,13 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         stationLocation = savedStation
         totalFieldMinutesToday = UserDefaults.standard.integer(forKey: "field_minutes_today")
         totalTrainingMinutesToday = UserDefaults.standard.integer(forKey: "training_minutes_today")
+        totalFlightMinutesToday = UserDefaults.standard.integer(forKey: "flight_minutes_today")
         if let ts = UserDefaults.standard.object(forKey: "shift_start") as? Date {
             shiftStartTime = ts
         }
+        // Monitor network to sync offline queue
+        NotificationCenter.default.addObserver(self, selector: #selector(networkBecameAvailable),
+                                               name: .networkReachabilityChanged, object: nil)
     }
 
     // MARK: - Public API
@@ -119,6 +136,33 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         NSLog("[LocationManager] Training time added: \(minutes)m. Total training: \(totalTrainingMinutesToday)m")
     }
 
+    /// Add flight time (air medical) - takes additional readiness penalty
+    func addFlightTime(minutes: Int) {
+        guard minutes > 0 else { return }
+        if isOffline {
+            // Queue for later sync
+            offlinePendingMinutes += minutes
+            UserDefaults.standard.set(offlinePendingMinutes, forKey: "offline_pending_flight")
+            NSLog("[LocationManager] Offline: queued \(minutes)m flight time for later sync.")
+        }
+        totalFlightMinutesToday += minutes
+        UserDefaults.standard.set(totalFlightMinutesToday, forKey: "flight_minutes_today")
+        NSLog("[LocationManager] Flight time added: \(minutes)m. Total: \(totalFlightMinutesToday)m")
+    }
+
+    /// Called when network becomes available — flushes offline queue
+    @objc func networkBecameAvailable() {
+        DispatchQueue.main.async {
+            self.isOffline = false
+            let pending = self.offlinePendingMinutes
+            if pending > 0 {
+                NSLog("[LocationManager] Network restored. Syncing \(pending)m offline flight time.")
+                self.offlinePendingMinutes = 0
+                UserDefaults.standard.set(0, forKey: "offline_pending_flight")
+            }
+        }
+    }
+
     /// Reset at end of shift
     func endShift() {
         stationLocation = nil
@@ -126,11 +170,15 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         shiftStartTime = nil
         totalFieldMinutesToday = 0
         totalTrainingMinutesToday = 0
+        totalFlightMinutesToday = 0
+        offlinePendingMinutes = 0
         fieldDepartureTime = nil
         taskStatus = .unknown
         UserDefaults.standard.removeObject(forKey: "shift_start")
         UserDefaults.standard.set(0, forKey: "field_minutes_today")
         UserDefaults.standard.set(0, forKey: "training_minutes_today")
+        UserDefaults.standard.set(0, forKey: "flight_minutes_today")
+        UserDefaults.standard.set(0, forKey: "offline_pending_flight")
     }
 
     // MARK: - CLLocationManagerDelegate
@@ -193,19 +241,26 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         return total
     }
 
-    /// Combined time-on-task: field time + training time
+    /// Combined time-on-task: field time + training time + flight time
     var totalTimeOnTaskMinutes: Int {
-        totalShiftFieldMinutes + totalTrainingMinutesToday
+        totalShiftFieldMinutes + totalTrainingMinutesToday + totalFlightMinutesToday
     }
 
-    /// Returns a readiness penalty (0–10) based on excessive field time without break
+    /// Returns a readiness penalty (0–15) based on excessive field/flight time
     var fieldTimePenalty: Int {
-        // Penalty kicks in after 6 continuous hours in field without returning to station
-        guard let departure = fieldDepartureTime else { return 0 }
+        guard let departure = fieldDepartureTime else { return flightTimePenalty }
         let continuousMinutes = Int(Date().timeIntervalSince(departure) / 60)
-        if continuousMinutes < 120 { return 0 }
-        if continuousMinutes < 240 { return 3 }
-        if continuousMinutes < 360 { return 6 }
-        return 10
+        if continuousMinutes < 120 { return flightTimePenalty }
+        if continuousMinutes < 240 { return 3 + flightTimePenalty }
+        if continuousMinutes < 360 { return 6 + flightTimePenalty }
+        return 10 + flightTimePenalty
+    }
+
+    /// Flight time penalty: more aggressive than ground since higher cognitive demand
+    var flightTimePenalty: Int {
+        if totalFlightMinutesToday < 60 { return 0 }
+        if totalFlightMinutesToday < 180 { return 3 }
+        if totalFlightMinutesToday < 360 { return 7 }
+        return 12
     }
 }

@@ -9,8 +9,11 @@ struct HandoffDashboardView: View {
     @State private var showLeadershipNote = false
     @State private var showRoadClosure = false
     @State private var showAlternateRoute = false
-    @State private var handoffs: [HandoffEntry] = HandoffSampleData.entries
+    @State private var showExtraShift = false
+    // Handoffs are persisted via AppState.handoffNotes
     @State private var leadershipNotes: [LeadershipNote] = LeadershipNoteSampleData.notes
+
+    private var handoffs: [HandoffEntry] { appState.handoffNotes }
 
     var body: some View {
         NavigationStack {
@@ -33,30 +36,25 @@ struct HandoffDashboardView: View {
             .toolbar { toolbarItems }
             .sheet(isPresented: $showNewHandoff) {
                 NewHandoffSheet(isPresented: $showNewHandoff) { entry in
-                    withAnimation { handoffs.insert(entry, at: 0) }
+                    withAnimation { appState.addHandoffNote(entry) }
                 }
             }
             .sheet(isPresented: $showVoiceNote) {
                 VoiceNoteSheet(isPresented: $showVoiceNote) { entry in
-                    withAnimation { handoffs.insert(entry, at: 0) }
+                    withAnimation { appState.addHandoffNote(entry) }
                 }
             }
-            .sheet(isPresented: $showShiftSetup) {
-                ShiftSetupSheet(isPresented: $showShiftSetup)
-            }
+            .sheet(isPresented: $showShiftSetup) { ShiftSetupSheet(isPresented: $showShiftSetup) }
             .sheet(isPresented: $showLeadershipNote) {
                 LeadershipNoteSheet(isPresented: $showLeadershipNote) { note in
                     withAnimation { leadershipNotes.insert(note, at: 0) }
                 }
             }
             .sheet(isPresented: $showRoadClosure) {
-                RoadClosureSheet(isPresented: $showRoadClosure) { closure in
-                    RoadClosureStore.shared.add(closure)
-                }
+                RoadClosureSheet(isPresented: $showRoadClosure) { closure in RoadClosureStore.shared.add(closure) }
             }
-            .sheet(isPresented: $showAlternateRoute) {
-                AlternateRouteSheet(isPresented: $showAlternateRoute)
-            }
+            .sheet(isPresented: $showAlternateRoute) { AlternateRouteSheet(isPresented: $showAlternateRoute) }
+            .sheet(isPresented: $showExtraShift) { ExtraShiftSheet() }
         }
     }
 
@@ -65,33 +63,24 @@ struct HandoffDashboardView: View {
     @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button {
-                showShiftSetup = true
-            } label: {
+            Button { showShiftSetup = true } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: "gearshape.fill")
-                        .font(.caption)
-                    Text("Setup")
-                        .font(.caption).fontWeight(.semibold)
+                    Image(systemName: "gearshape.fill").font(.caption)
+                    Text("Setup").font(.caption).fontWeight(.semibold)
                 }
                 .foregroundStyle(AppColors.accent)
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
             HStack(spacing: 14) {
-                Button {
-                    showVoiceNote = true
-                } label: {
-                    Image(systemName: "mic.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(AppColors.warningAmber)
+                Button { showExtraShift = true } label: {
+                    Image(systemName: "calendar.badge.plus").font(.title3).foregroundStyle(AppColors.positiveGreen)
                 }
-                Button {
-                    showNewHandoff = true
-                } label: {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(AppColors.accent)
+                Button { showVoiceNote = true } label: {
+                    Image(systemName: "mic.circle.fill").font(.title3).foregroundStyle(AppColors.warningAmber)
+                }
+                Button { showNewHandoff = true } label: {
+                    Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(AppColors.accent)
                 }
             }
         }
@@ -496,13 +485,14 @@ enum HandoffPriority: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-struct HandoffEntry: Identifiable {
-    let id = UUID()
+struct HandoffEntry: Identifiable, Codable {
+    var id: UUID = UUID()
     let title: String
     let body: String
     let priority: HandoffPriority
     let tag: String?
     let date: Date
+    var pushedToOncoming: Bool = false // marks when shared to next shift
 }
 
 // MARK: - Leadership Note Model
