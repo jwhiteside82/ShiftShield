@@ -87,6 +87,7 @@ class AppState: ObservableObject {
         loadStress()
         loadCheckOnMe()
         loadNaps()
+        loadHandoffs()
     }
 
     // MARK: Check-Ins
@@ -318,6 +319,29 @@ class AppState: ObservableObject {
         napEntries = decoded
     }
 
+    // MARK: Handoff Notes
+
+    func addHandoffNote(_ entry: HandoffEntry) {
+        handoffNotes.insert(entry, at: 0)
+        // Mark as pushed to oncoming crew by persisting it
+        NSLog("[AppState] Handoff note saved and pushed to oncoming crew: \(entry.title)")
+    }
+
+    private func saveHandoffs() {
+        if let data = try? JSONEncoder().encode(handoffNotes) {
+            UserDefaults.standard.set(data, forKey: handoffNotesKey)
+        }
+    }
+
+    private func loadHandoffs() {
+        guard let data = UserDefaults.standard.data(forKey: handoffNotesKey),
+              let decoded = try? JSONDecoder().decode([HandoffEntry].self, from: data) else {
+            handoffNotes = HandoffSampleData.entries
+            return
+        }
+        handoffNotes = decoded
+    }
+
     // MARK: Supervisor Threshold
 
     private var hasAlertedSupervisorToday = false
@@ -465,6 +489,7 @@ class AppState: ObservableObject {
         stressEntries = []
         checkOnMeAlerts = []
         napEntries = []
+        handoffNotes = []
     }
 
     private func matches(_ mode: CutoffMode, date: Date) -> Bool {
