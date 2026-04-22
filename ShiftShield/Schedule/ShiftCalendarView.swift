@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Shift Calendar View
 
 struct ShiftCalendarView: View {
-    @EnvironmentObject private var config: ShiftConfig
+    @ObservedObject private var config = ShiftConfig.shared
     @State private var displayedMonth: Date = {
         let c = Calendar.current
         return c.date(from: c.dateComponents([.year, .month], from: .now)) ?? .now
@@ -325,5 +325,4 @@ extension Array {
 
 #Preview {
     ShiftCalendarView()
-        .environmentObject(ShiftConfig.shared)
 }
