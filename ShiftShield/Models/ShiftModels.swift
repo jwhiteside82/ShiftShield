@@ -17,38 +17,61 @@ enum ShiftIdentifier: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-// MARK: - Shift Schedule (9-day repeating pattern)
-// Anchor: March 29, 2025
-// B: Mar 29, Mar 31, Apr 2  (+9 each)
-// A: Apr 1,  Apr 3,  Apr 5  (+9 each)
-// C: Apr 4,  Apr 6,  Apr 8  (+9 each)
-// 9-day pattern from anchor (Mar 29 = index 0):
-//   0=B, 1=C, 2=B, 3=A, 4=B, 5=A, 6=C, 7=A, 8=C
+// MARK: - Shift Schedule (3-on / 6-off, 9-day cycle, staggered)
+//
+// Each shift works on days 0, 2, 4 of their own 9-day cycle:
+//   A-Shift anchor: April 1, 2025  (works Apr 1, 3, 5, then Apr 10, 12, 14, …)
+//   B-Shift anchor: March 29, 2025 (works Mar 29, 31, Apr 2, then Apr 7, 9, 11, …)
+//   C-Shift anchor: April 4, 2025  (works Apr 4, 6, 8, then Apr 13, 15, 17, …)
 
 enum BerkeleyShiftSchedule {
-    private static let pattern: [ShiftIdentifier] = [.b,.c,.b,.a,.b,.a,.c,.a,.c]
-    private static let anchor: Date = {
-        var comps = DateComponents(); comps.year = 2025; comps.month = 3; comps.day = 29
-        return Calendar.current.date(from: comps)!
-    }()
+    // Work days within each 9-day cycle (0-indexed)
+    private static let workDays: Set<Int> = [0, 2, 4]
 
-    static func shift(for date: Date) -> ShiftIdentifier {
-        let cal = Calendar.current
-        let anchorDay = cal.startOfDay(for: anchor)
-        let targetDay = cal.startOfDay(for: date)
-        let diff = cal.dateComponents([.day], from: anchorDay, to: targetDay).day ?? 0
-        let idx = ((diff % pattern.count) + pattern.count) % pattern.count
-        return pattern[idx]
+    private static let anchorA: Date = makeAnchor(year: 2025, month: 4, day: 1)
+    private static let anchorB: Date = makeAnchor(year: 2025, month: 3, day: 29)
+    private static let anchorC: Date = makeAnchor(year: 2025, month: 4, day: 4)
+
+    private static func makeAnchor(year: Int, month: Int, day: Int) -> Date {
+        var c = DateComponents(); c.year = year; c.month = month; c.day = day
+        return Calendar.current.date(from: c)!
     }
 
-    /// All dates in current month that belong to a given shift
+    private static func isWorkDay(for date: Date, anchor: Date) -> Bool {
+        let cal = Calendar.current
+        let d = cal.dateComponents([.day], from: cal.startOfDay(for: anchor),
+                                             to: cal.startOfDay(for: date)).day ?? 0
+        let idx = ((d % 9) + 9) % 9
+        return workDays.contains(idx)
+    }
+
+    /// Returns the shift on duty for a given date, or nil if it is an off day.
+    static func shiftOrNil(for date: Date) -> ShiftIdentifier? {
+        if isWorkDay(for: date, anchor: anchorA) { return .a }
+        if isWorkDay(for: date, anchor: anchorB) { return .b }
+        if isWorkDay(for: date, anchor: anchorC) { return .c }
+        return nil
+    }
+
+    /// Returns the shift on duty (falls back to A if truly off — guards edge cases).
+    static func shift(for date: Date) -> ShiftIdentifier {
+        shiftOrNil(for: date) ?? .a
+    }
+
+    /// All dates in a given month that belong to a given shift.
     static func dates(for shift: ShiftIdentifier, in month: Date = .now) -> [Date] {
         let cal = Calendar.current
         guard let range = cal.range(of: .day, in: .month, for: month),
               let firstDay = cal.date(from: cal.dateComponents([.year, .month], from: month)) else { return [] }
+        let anchor: Date
+        switch shift {
+        case .a: anchor = anchorA
+        case .b: anchor = anchorB
+        case .c: anchor = anchorC
+        }
         return range.compactMap { day -> Date? in
             guard let date = cal.date(byAdding: .day, value: day - 1, to: firstDay) else { return nil }
-            return self.shift(for: date) == shift ? date : nil
+            return isWorkDay(for: date, anchor: anchor) ? date : nil
         }
     }
 }
