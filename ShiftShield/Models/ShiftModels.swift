@@ -17,13 +17,18 @@ enum ShiftIdentifier: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-// MARK: - Berkeley Shift Schedule (11-day repeating pattern starting Jan 1, 2025)
+// MARK: - Shift Schedule (9-day repeating pattern)
+// Anchor: March 29, 2025
+// B: Mar 29, Mar 31, Apr 2  (+9 each)
+// A: Apr 1,  Apr 3,  Apr 5  (+9 each)
+// C: Apr 4,  Apr 6,  Apr 8  (+9 each)
+// 9-day pattern from anchor (Mar 29 = index 0):
+//   0=B, 1=C, 2=B, 3=A, 4=B, 5=A, 6=C, 7=A, 8=C
 
 enum BerkeleyShiftSchedule {
-    // Pattern: A,B,A,C,A,C,B,C,B,A,B then repeat
-    private static let pattern: [ShiftIdentifier] = [.a,.b,.a,.c,.a,.c,.b,.c,.b,.a,.b]
+    private static let pattern: [ShiftIdentifier] = [.b,.c,.b,.a,.b,.a,.c,.a,.c]
     private static let anchor: Date = {
-        var comps = DateComponents(); comps.year = 2025; comps.month = 1; comps.day = 1
+        var comps = DateComponents(); comps.year = 2025; comps.month = 3; comps.day = 29
         return Calendar.current.date(from: comps)!
     }()
 
