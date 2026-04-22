@@ -18,13 +18,17 @@ struct MainTabView: View {
                 .tabItem { Label("Training", systemImage: "book.fill") }
                 .tag(2)
 
+            ShiftCalendarView()
+                .tabItem { Label("Schedule", systemImage: "calendar") }
+                .tag(3)
+
             HandoffDashboardView()
                 .tabItem { Label("Handoff", systemImage: "arrow.right.arrow.left.circle.fill") }
-                .tag(3)
+                .tag(4)
 
             SupervisorDashboardView()
                 .tabItem { Label("Supervisor", systemImage: "person.badge.shield.checkmark.fill") }
-                .tag(4)
+                .tag(5)
         }
         .tint(AppColors.accent)
     }

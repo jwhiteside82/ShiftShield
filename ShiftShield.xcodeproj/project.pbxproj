@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		02F83A2E195E62731905A8E4 /* ShiftCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 009D46DCD9A3746E934E8782 /* ShiftCalendarView.swift */; };
 		0A26F16AD2B70A3FBE0074F6 /* NapModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 567AA9906A27AC0E383B11C2 /* NapModels.swift */; };
 		0BE72DA33CB9952CFBA003F0 /* RecentCheckInsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2DC2A1DF37E0A0D43E6368 /* RecentCheckInsSectionView.swift */; };
 		10B4C27480D84A1A9897AB0D /* SupervisorThresholdSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD62ECC1ED48F92E9AFD9B9 /* SupervisorThresholdSheet.swift */; };
@@ -119,6 +120,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		009D46DCD9A3746E934E8782 /* ShiftCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftCalendarView.swift; sourceTree = "<group>"; };
 		04F60026573E1978424B008F /* DataExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataExportView.swift; sourceTree = "<group>"; };
 		09E4D07C08D3F6353E933656 /* TrainingRequestSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingRequestSheet.swift; sourceTree = "<group>"; };
 		0BB7886D61BA4BACEF2FF495 /* TrainingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingStore.swift; sourceTree = "<group>"; };
@@ -287,6 +289,14 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
+		61C428A7BEF3B011E309763A /* Schedule */ = {
+			isa = PBXGroup;
+			children = (
+				009D46DCD9A3746E934E8782 /* ShiftCalendarView.swift */,
+			);
+			path = Schedule;
+			sourceTree = "<group>";
+		};
 		7950565562A6F79A63FBA462 /* Components */ = {
 			isa = PBXGroup;
 			children = (
@@ -344,6 +354,7 @@
 				11BA5A6A04ED501EA444B77D /* Onboarding */,
 				AB02CF4C399B8FDEE65AAA61 /* Placeholders */,
 				A77E29096E3A3F51B526BB73 /* Readiness */,
+				61C428A7BEF3B011E309763A /* Schedule */,
 				B67801DCCAFDF33B6D927AB7 /* Settings */,
 				130595B7D9496ED178CDCD1B /* Supervisor */,
 				108F0F8DF5C354F2A537A10E /* Theme */,
@@ -585,6 +596,7 @@
 				797DA7792B9641D424B31A2D /* RoadClosureSheet.swift in Sources */,
 				2CEE5D85D81B6A6AD0640792 /* SelfAssessmentView.swift in Sources */,
 				6F02BF714FBCE2F6BEB367DD /* SharedVoiceNote.swift in Sources */,
+				02F83A2E195E62731905A8E4 /* ShiftCalendarView.swift in Sources */,
 				78CCED14174568FD8170F3E0 /* ShiftModels.swift in Sources */,
 				ABD13589CD165B3CD87168B0 /* ShiftSetupSheet.swift in Sources */,
 				AF0F1A60F206540A104AD897 /* ShiftShieldApp.swift in Sources */,
