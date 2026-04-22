@@ -17,20 +17,23 @@ enum ShiftIdentifier: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-// MARK: - Shift Schedule (3-on / 6-off, 9-day cycle, staggered)
+// MARK: - Shift Schedule (3-on / 9-off, 12-day cycle, staggered by 4 days)
 //
-// Each shift works on days 0, 2, 4 of their own 9-day cycle:
-//   A-Shift anchor: April 1, 2025  (works Apr 1, 3, 5, then Apr 10, 12, 14, …)
-//   B-Shift anchor: March 29, 2025 (works Mar 29, 31, Apr 2, then Apr 7, 9, 11, …)
-//   C-Shift anchor: April 4, 2025  (works Apr 4, 6, 8, then Apr 13, 15, 17, …)
+// Butler County EMS 2026 calendar (A=red, B=blue, C=green):
+//   Each shift works 3 consecutive days, then 9 days off (12-day cycle).
+//   Shifts are staggered 4 days apart:
+//     A-Shift anchor: Jan 1, 2026  → works 1-3, 13-15, 25-27, …
+//     B-Shift anchor: Jan 5, 2026  → works 5-7, 17-19, 29-31, …
+//     C-Shift anchor: Jan 9, 2026  → works 9-11, 21-23, Feb 2-4, …
 
 enum BerkeleyShiftSchedule {
-    // Work days within each 9-day cycle (0-indexed)
-    private static let workDays: Set<Int> = [0, 2, 4]
+    // Work days within each 12-day cycle (0-indexed): days 0, 1, 2
+    private static let cycleLength = 12
+    private static let workDays: Set<Int> = [0, 1, 2]
 
-    private static let anchorA: Date = makeAnchor(year: 2025, month: 4, day: 1)
-    private static let anchorB: Date = makeAnchor(year: 2025, month: 3, day: 29)
-    private static let anchorC: Date = makeAnchor(year: 2025, month: 4, day: 4)
+    private static let anchorA: Date = makeAnchor(year: 2026, month: 1, day: 1)
+    private static let anchorB: Date = makeAnchor(year: 2026, month: 1, day: 5)
+    private static let anchorC: Date = makeAnchor(year: 2026, month: 1, day: 9)
 
     private static func makeAnchor(year: Int, month: Int, day: Int) -> Date {
         var c = DateComponents(); c.year = year; c.month = month; c.day = day
@@ -41,7 +44,7 @@ enum BerkeleyShiftSchedule {
         let cal = Calendar.current
         let d = cal.dateComponents([.day], from: cal.startOfDay(for: anchor),
                                              to: cal.startOfDay(for: date)).day ?? 0
-        let idx = ((d % 9) + 9) % 9
+        let idx = ((d % cycleLength) + cycleLength) % cycleLength
         return workDays.contains(idx)
     }
 
