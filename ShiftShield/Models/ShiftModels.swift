@@ -17,23 +17,26 @@ enum ShiftIdentifier: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-// MARK: - Shift Schedule (3-on / 9-off, 12-day cycle, staggered by 4 days)
+// MARK: - Shift Schedule (work, off, work, off, work, 4-off = 9-day cycle)
 //
-// Butler County EMS 2026 calendar (A=red, B=blue, C=green):
-//   Each shift works 3 consecutive days, then 9 days off (12-day cycle).
-//   Shifts are staggered 4 days apart:
-//     A-Shift anchor: Jan 1, 2026  → works 1-3, 13-15, 25-27, …
-//     B-Shift anchor: Jan 5, 2026  → works 5-7, 17-19, 29-31, …
-//     C-Shift anchor: Jan 9, 2026  → works 9-11, 21-23, Feb 2-4, …
+// Butler County EMS pattern: within each 9-day cycle a shift works on
+// days 0, 2, and 4 (rest day between each), then 4 days off (days 5-8).
+// Anchors set so Apr 4 2026 = C-Shift day 0 (per the printed calendar).
+// Each shift's anchor is 3 days apart to maintain continuous coverage.
+//
+//   C-Shift anchor: Apr 4, 2026  → works Apr 4, 6, 8 | Apr 13, 15, 17 | …
+//                                   and backward: Mar 26, 28, 30 | Mar 17, 19, 21 | …
+//   A-Shift anchor: Apr 1, 2026  → works Apr 1, 3, 5 | Apr 10, 12, 14 | …
+//                                   and backward: Mar 23, 25, 27 | Mar 14, 16, 18 | …
+//   B-Shift anchor: Mar 29, 2026 → works Mar 29, 31, Apr 2 | Apr 7, 9, 11 | …
 
 enum BerkeleyShiftSchedule {
-    // Work days within each 12-day cycle (0-indexed): days 0, 1, 2
-    private static let cycleLength = 12
-    private static let workDays: Set<Int> = [0, 1, 2]
+    private static let cycleLength = 9
+    private static let workDays: Set<Int> = [0, 2, 4]
 
-    private static let anchorA: Date = makeAnchor(year: 2026, month: 1, day: 1)
-    private static let anchorB: Date = makeAnchor(year: 2026, month: 1, day: 5)
-    private static let anchorC: Date = makeAnchor(year: 2026, month: 1, day: 9)
+    private static let anchorA: Date = makeAnchor(year: 2026, month: 4, day: 1)
+    private static let anchorB: Date = makeAnchor(year: 2026, month: 3, day: 29)
+    private static let anchorC: Date = makeAnchor(year: 2026, month: 4, day: 4)
 
     private static func makeAnchor(year: Int, month: Int, day: Int) -> Date {
         var c = DateComponents(); c.year = year; c.month = month; c.day = day
