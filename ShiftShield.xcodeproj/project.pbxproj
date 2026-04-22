@@ -50,6 +50,7 @@
 		78CCED14174568FD8170F3E0 /* ShiftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD31AAF291439572C786D27B /* ShiftModels.swift */; };
 		797DA7792B9641D424B31A2D /* RoadClosureSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37CDB8E7C0DE5C2CAD3C20C3 /* RoadClosureSheet.swift */; };
 		80FC83D54A8D5E5D752C4089 /* IMSAFEModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1564C85F5A5A10C487B31D /* IMSAFEModels.swift */; };
+		81CC25BABADB77887E36DF9E /* DataManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F26D7E40FB124B13EA3013A7 /* DataManagementView.swift */; };
 		856A36247D6BB16F5D9D4E7C /* WatchPostCallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C49B8C1BD8DEF9654F025AA /* WatchPostCallView.swift */; };
 		857B1C5E69F1C0ECAF5D3700 /* ReadinessHeroCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF590E156A2494BE96EABF50 /* ReadinessHeroCard.swift */; };
 		880A85231FC60C3DF46EC27F /* WatchHandoffEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BCB1321D3996F748ED1C763 /* WatchHandoffEntry.swift */; };
@@ -68,6 +69,7 @@
 		AE004F87A56709A966A184BB /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66DEE8E8687E316982D24AE1 /* NotificationManager.swift */; };
 		AF0F1A60F206540A104AD897 /* ShiftShieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 657AE5ED43B95A0B7D687866 /* ShiftShieldApp.swift */; };
 		B840920570AC0F1275D0CD1C /* WatchConnectivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A9399716A1C39587A17697 /* WatchConnectivity.swift */; };
+		B8BE2490BCD84B65244ECBE9 /* DatedConformances.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DBD7AD86D82919F0E8D0E86 /* DatedConformances.swift */; };
 		BC9C8FA8495D1D75C14FA69F /* TrainingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D942F94121A32132D0BAB653 /* TrainingModels.swift */; };
 		BCAB2D8EA48FDBE90A8254D0 /* SleepFatigueCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E403817A83D82E64E55E3972 /* SleepFatigueCardView.swift */; };
 		BDEFC8C4D13A8DF11104087F /* SleepImportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E1CAAD29A222A91F0A2128 /* SleepImportSheet.swift */; };
@@ -145,6 +147,7 @@
 		43C7D5E261E67128AE570963 /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
 		49E7523D2C41304E4D032230 /* HeroCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCardView.swift; sourceTree = "<group>"; };
 		4CC298AC20EF795E8343B16E /* PostCallModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCallModels.swift; sourceTree = "<group>"; };
+		4DBD7AD86D82919F0E8D0E86 /* DatedConformances.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatedConformances.swift; sourceTree = "<group>"; };
 		52AF842E95F24B4A651722FF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		542AE415AF0B73DB8F2EA1FE /* EAPView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EAPView.swift; sourceTree = "<group>"; };
 		567AA9906A27AC0E383B11C2 /* NapModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NapModels.swift; sourceTree = "<group>"; };
@@ -195,6 +198,7 @@
 		E905565191058AE3702D7702 /* NutritionSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionSectionView.swift; sourceTree = "<group>"; };
 		EF590E156A2494BE96EABF50 /* ReadinessHeroCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessHeroCard.swift; sourceTree = "<group>"; };
 		F1B8E090121E26317497A6E0 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
+		F26D7E40FB124B13EA3013A7 /* DataManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataManagementView.swift; sourceTree = "<group>"; };
 		F519038AE4180D04D9248753 /* SupervisorModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupervisorModels.swift; sourceTree = "<group>"; };
 		F55CE10C3271932EA311AABA /* WatchVoiceNoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchVoiceNoteView.swift; sourceTree = "<group>"; };
 		F7849FD957C45006F60D93F2 /* MindShieldHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MindShieldHomeView.swift; sourceTree = "<group>"; };
@@ -334,6 +338,7 @@
 				11BA5A6A04ED501EA444B77D /* Onboarding */,
 				AB02CF4C399B8FDEE65AAA61 /* Placeholders */,
 				A77E29096E3A3F51B526BB73 /* Readiness */,
+				B67801DCCAFDF33B6D927AB7 /* Settings */,
 				130595B7D9496ED178CDCD1B /* Supervisor */,
 				108F0F8DF5C354F2A537A10E /* Theme */,
 				A80F42E9D3DFF8FCAD851E5C /* Training */,
@@ -395,6 +400,15 @@
 				185D96AC0E26A378893FD8F1 /* TrainingPlaceholderView.swift */,
 			);
 			path = Placeholders;
+			sourceTree = "<group>";
+		};
+		B67801DCCAFDF33B6D927AB7 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				F26D7E40FB124B13EA3013A7 /* DataManagementView.swift */,
+				4DBD7AD86D82919F0E8D0E86 /* DatedConformances.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		F91E987922D605DBCBE55C3E /* Products */ = {
@@ -521,6 +535,8 @@
 				DECE4327F8DB50F96C6AE956 /* CBTView.swift in Sources */,
 				8C137A56B464C133075FB614 /* CheckInSheetView.swift in Sources */,
 				9018D2E87D47A88277444F84 /* DataExportView.swift in Sources */,
+				81CC25BABADB77887E36DF9E /* DataManagementView.swift in Sources */,
+				B8BE2490BCD84B65244ECBE9 /* DatedConformances.swift in Sources */,
 				F1C0F6D826713D9848FF578D /* EAPView.swift in Sources */,
 				734D318DDD2280A35C3F7E46 /* HabitInsightsView.swift in Sources */,
 				57D83BDFA587498163866BB1 /* HandoffDashboardView.swift in Sources */,

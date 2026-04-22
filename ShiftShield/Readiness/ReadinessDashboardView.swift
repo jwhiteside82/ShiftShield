@@ -11,6 +11,7 @@ struct ReadinessDashboardView: View {
     @State private var showThresholdSettings = false
     @State private var showNapLog = false
     @State private var showSleepImport = false
+    @State private var showDataManagement = false
 
     var body: some View {
         NavigationStack {
@@ -59,6 +60,10 @@ struct ReadinessDashboardView: View {
                         Button { showThresholdSettings = true } label: {
                             Label("Supervisor Alert Threshold", systemImage: "slider.horizontal.3")
                         }
+                        Divider()
+                        Button(role: .destructive) { showDataManagement = true } label: {
+                            Label("Data Management", systemImage: "trash")
+                        }
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.title3)
@@ -86,6 +91,9 @@ struct ReadinessDashboardView: View {
             }
             .sheet(isPresented: $showNapLog) {
                 NapLogSheet(isPresented: $showNapLog).environmentObject(state)
+            }
+            .sheet(isPresented: $showDataManagement) {
+                DataManagementView().environmentObject(state)
             }
             .sheet(isPresented: $showSleepImport) {
                 SleepImportSheet(isPresented: $showSleepImport) { summary in

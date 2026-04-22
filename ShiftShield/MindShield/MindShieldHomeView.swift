@@ -8,6 +8,7 @@ struct MindShieldHomeView: View {
     @State private var showPostCall = false
     @State private var showMealLog = false
     @State private var showExport = false
+    @State private var showDataManagement = false
 
     var body: some View {
         NavigationStack {
@@ -62,6 +63,10 @@ struct MindShieldHomeView: View {
                         Button { showMoodTracking = true } label: {
                             Label("Log Mood", systemImage: "face.smiling")
                         }
+                        Divider()
+                        Button(role: .destructive) { showDataManagement = true } label: {
+                            Label("Data Management", systemImage: "trash")
+                        }
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.title3)
@@ -83,6 +88,9 @@ struct MindShieldHomeView: View {
             }
             .sheet(isPresented: $showExport) {
                 DataExportView().environmentObject(state)
+            }
+            .sheet(isPresented: $showDataManagement) {
+                DataManagementView().environmentObject(state)
             }
             .navigationDestination(isPresented: $showMoodTracking) {
                 MoodTrackingView().environmentObject(state)

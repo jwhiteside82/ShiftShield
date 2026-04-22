@@ -395,6 +395,57 @@ class AppState: ObservableObject {
         mealLogs.filter { Calendar.current.isDateInToday($0.date) && $0.status.isMissed }.count
     }
 
+    // MARK: - Data Clearing
+
+    /// Clear data for specific types within a CutoffMode window
+    func clearData(before cutoff: CutoffMode, types: Set<DataType>) {
+        if types.contains(.readiness) {
+            readinessEntries = readinessEntries.filter { !matches(cutoff, date: $0.date) }
+        }
+        if types.contains(.mood) {
+            moodEntries = moodEntries.filter { !matches(cutoff, date: $0.date) }
+        }
+        if types.contains(.checkIns) {
+            checkIns = checkIns.filter { !matches(cutoff, date: $0.date) }
+        }
+        if types.contains(.postCall) {
+            postCallCheckIns = postCallCheckIns.filter { !matches(cutoff, date: $0.date) }
+        }
+        if types.contains(.stress) {
+            stressEntries = stressEntries.filter { !matches(cutoff, date: $0.date) }
+        }
+        if types.contains(.meals) {
+            mealLogs = mealLogs.filter { !matches(cutoff, date: $0.date) }
+        }
+        if types.contains(.naps) {
+            napEntries = napEntries.filter { !matches(cutoff, date: $0.date) }
+        }
+        if types.contains(.imsafe) {
+            imsafeEntries = imsafeEntries.filter { !matches(cutoff, date: $0.date) }
+        }
+    }
+
+    /// Wipe every tracked collection
+    func clearAllData() {
+        checkIns = []
+        readinessEntries = []
+        imsafeEntries = []
+        moodEntries = []
+        postCallCheckIns = []
+        mealLogs = []
+        watchHandoffEntries = []
+        stressEntries = []
+        checkOnMeAlerts = []
+        napEntries = []
+    }
+
+    private func matches(_ mode: CutoffMode, date: Date) -> Bool {
+        switch mode {
+        case .newer(let cutoff): return date >= cutoff
+        case .older(let cutoff): return date < cutoff
+        }
+    }
+
     var weeklyWellnessTrend: [TrendPoint] {
         let calendar = Calendar.current
         let today = Date()
