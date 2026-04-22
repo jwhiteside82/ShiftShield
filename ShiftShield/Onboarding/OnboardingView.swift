@@ -701,24 +701,34 @@ private struct ShiftPickView: View {
         }.buttonStyle(.plain)
     }
 
-    @ViewBuilder
     private var schedulePreview: some View {
-        if let s = selected {
-            let dates = BerkeleyShiftSchedule.dates(for: s).prefix(5)
-            let fmt = DateFormatter(); fmt.dateFormat = "EEE, MMM d"
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Upcoming shifts this month").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.60))
-                ForEach(Array(dates), id: \.self) { d in
-                    HStack(spacing: 8) {
-                        Circle().fill(s.color).frame(width: 6, height: 6)
-                        Text(fmt.string(from: d)).font(.system(size: 13)).foregroundStyle(.white.opacity(0.80))
-                    }
+        Group {
+            if let s = selected {
+                schedulePreviewContent(for: s)
+            }
+        }
+    }
+
+    private func schedulePreviewContent(for s: ShiftIdentifier) -> some View {
+        let dates = BerkeleyShiftSchedule.dates(for: s).prefix(5)
+        let fmt = DateFormatter()
+        fmt.dateFormat = "EEE, MMM d"
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Upcoming shifts this month")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.60))
+            ForEach(Array(dates), id: \.self) { d in
+                HStack(spacing: 8) {
+                    Circle().fill(s.color).frame(width: 6, height: 6)
+                    Text(fmt.string(from: d))
+                        .font(.system(size: 13))
+                        .foregroundStyle(.white.opacity(0.80))
                 }
             }
-            .padding(14)
-            .background(.white.opacity(0.05))
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
+        .padding(14)
+        .background(.white.opacity(0.05))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var continueButton: some View {
